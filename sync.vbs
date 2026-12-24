@@ -1,4 +1,4 @@
-' 창을 띄우지 않고 sync.ps1 을 실행 (작업 스케줄러용)
+' Runs sync.ps1 without showing a window (used by Task Scheduler)
 Set sh = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 dir = fso.GetParentFolderName(WScript.ScriptFullName)
