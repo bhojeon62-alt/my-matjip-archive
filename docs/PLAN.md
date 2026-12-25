@@ -17,7 +17,7 @@
 | 항목 | 상태 | 할 일 |
 | --- | --- | --- |
 | Android Studio | **설치됨**(2026.2.3.7, `C:\Program Files\Android\Android Studio`) | 2026-12-26 winget으로 설치 |
-| Android SDK, ADB | **설치됨**(`C:\Users\USER\AppData\Local\Android\Sdk`: platform-tools 37.0.3, platforms/android-36·android-37.2, build-tools/36.0.0, cmdline-tools 24.0) | 명령줄로 설치. compileSdk 37.2(최신 Compose·Coil이 요구), targetSdk 36 |
+| Android SDK, ADB | **설치됨**(`C:\Android\Sdk`: platform-tools 37.0.3, platforms/android-36·android-37.2, build-tools/36.0.0, cmdline-tools 24.0) | 명령줄로 설치. compileSdk 37.2(최신 Compose·Coil이 요구), targetSdk 36 |
 | JDK | **있음**(Android Studio 내장 JBR, OpenJDK 25, `C:\Program Files\Android\Android Studio\jbr`) | 따로 설치 안 함. 명령줄 빌드 때 JAVA_HOME을 여기로 |
 | Flutter | 없음 | 쓰지 않기로 확정 |
 | Git, GitHub 동기화 | 있음(5분마다 자동 커밋·push) | 서명 키가 올라가지 않도록 .gitignore에 미리 막아 둠(완료) |
@@ -50,7 +50,7 @@
 ### 1단계. 환경 준비 (사람이 한다)
 
 - [x] Android Studio 최신 안정 버전을 설치한다. (2026-12-26 완료, winget)
-- [x] SDK를 받는다. (2026-12-26 완료. 명령줄로 받았으므로 Android Studio를 처음 열면 설정 마법사가 뜨는데, SDK 위치가 `C:\Users\USER\AppData\Local\Android\Sdk`로 잡혀 있으면 그대로 다음을 누른다. 에뮬레이터는 쓰지 않으므로 받지 않아도 된다.)
+- [x] SDK를 받는다. (2026-12-26 완료. 명령줄로 받았으므로 Android Studio를 처음 열면 설정 마법사가 뜨는데, SDK 위치를 `C:\Android\Sdk`로 고른다(기본값인 AppData 안 경로가 아니다. 이 경로를 그대로 두면 SDK를 한 번 더 내려받게 된다). 에뮬레이터는 쓰지 않으므로 받지 않아도 된다.)
 - [ ] 폰에서 설정 → 휴대전화 정보 → 빌드 번호를 7번 눌러 개발자 옵션을 켜고, 개발자 옵션 → USB 디버깅을 켠다.
 - [ ] 폰의 안드로이드 버전을 적어 둔다(10 이상이어야 한다. TRD 2장): ______
 - [ ] 충전 전용이 아닌 USB 케이블로 PC에 연결하고, 폰의 'USB 디버깅 허용' 창에서 허용한다.
@@ -72,11 +72,13 @@
 
 **완료 조건**
 
-- [ ] 폰에서 앱이 열리고 다크 바탕에 "첫 음식 사진을 올려 보세요" 화면이 보인다.
-- [ ] 에이전트가 보여 주는 서명 확인 결과에 내 키의 지문이 나온다(디버그 키가 아님).
-- [ ] 키 파일과 비밀번호를 PC 밖 보관 장소에 복사했다.
-- [ ] `git status`에 .jks·keystore.properties가 나타나지 않는다.
-- [ ] 매니페스트에 INTERNET 권한이 없고 allowBackup=false, hasFragileUserData=true다.
+- [ ] 폰에서 앱이 열리고 다크 바탕에 "첫 음식 사진을 올려 보세요" 화면이 보인다. (PC 빌드는 2026-12-26 성공. 폰 설치는 아직)
+- [x] 에이전트가 보여 주는 서명 확인 결과에 내 키의 지문이 나온다(디버그 키가 아님). (2026-12-26 확인: APK 서명 SHA-256 `EC:DE:FD:50:08:05:C5:62:…:42:ED:61:4E` = `matjip-signing.jks`의 지문. 기본 디버그 키 파일은 이 PC에 없음)
+- [ ] 키 파일과 비밀번호를 PC 밖 보관 장소에 복사했다. → 복사할 파일 2개: 저장소 루트의 `matjip-signing.jks`, `keystore.properties`
+- [x] `git status`에 .jks·keystore.properties가 나타나지 않는다. (2026-12-26 확인)
+- [x] 매니페스트에 INTERNET 권한이 없고 allowBackup=false, hasFragileUserData=true다. (2026-12-26 APK에서 확인. minSdk 29, targetSdk 36, compileSdk 37.2)
+
+**2026-12-26 진행 기록.** 코드가 저장소 루트에 들어갔다(`app/`, `gradle/`, `build.gradle.kts`, `settings.gradle.kts`). 빌드 명령은 저장소 루트에서 `.\gradlew.bat assembleDebug`(JAVA_HOME은 Android Studio 내장 JBR). 라이브러리 버전은 `gradle/libs.versions.toml`에만 있다(AGP 9.5.3, Kotlin 2.5.0, KSP 2.3.16, Room 3.0.3, Compose BOM 2026.12.00, Coil 3.7.0). `keystore.properties`가 없으면 빌드가 일부러 멈춘다(디버그 키로 서명되는 사고 방지). 폰 설치 명령: `C:\Android\Sdk\platform-tools\adb.exe install -r app\build\outputs\apk\debug\app-debug.apk`.
 
 **에이전트에게 줄 지시**
 
