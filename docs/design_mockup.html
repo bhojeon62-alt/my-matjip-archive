@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>맛집 아카이브 디자인 콘셉트</title>
+<meta name="claude:search" content="개인용 음식 사진 기록 앱 '마이 맛집 아카이브'의 홈 화면(사진 격자)을 다섯 가지 디자인 콘셉트로 그린 목업. 탭을 눌러 갤러리 화이트, 다크룸, 밥상보, 스티커 보드, 머티리얼 유 다섯 안을 전환하며 같은 화면을 비교하고, 각 안의 컬러 팔레트·글꼴·아이콘 방향·분위기를 옆에서 읽는다. 안드로이드 Material Design 3 기준의 디자인 시안 비교 페이지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Gowun+Dodum&family=Black+Han+Sans&family=Roboto+Mono:wght@400;500&family=Roboto:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<style>
+/* 페이지(목업을 감싸는 바깥) 토큰. 폰 안의 색은 콘셉트별로 따로 정한다.
+   레이아웃: 위에 탭, 아래는 왼쪽 폰 목업 + 오른쪽 콘셉트 설명, 좁은 화면에서는 세로로 쌓인다. */
+:root{
+  --pg-bg:#F3F2EE; --pg-surface:#FFFFFF; --pg-text:#1E1E1C; --pg-muted:#6A6A66; --pg-line:#DDDBD4; --pg-accent:#1E1E1C;
+  --font-body:"Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pg-bg:#141414; --pg-surface:#1E1E1E; --pg-text:#ECEBE7; --pg-muted:#A3A39E; --pg-line:#303030; --pg-accent:#ECEBE7; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --pg-bg:#141414; --pg-surface:#1E1E1E; --pg-text:#ECEBE7; --pg-muted:#A3A39E; --pg-line:#303030; --pg-accent:#ECEBE7; color-scheme:dark; }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--pg-bg);color:var(--pg-text);font-family:var(--font-body);line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 48px}
+header h1{font-size:22px;font-weight:700;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--pg-muted);font-size:14px}
+
+/* 탭 */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 24px;border-bottom:1px solid var(--pg-line);padding-bottom:12px}
+.tab{appearance:none;border:1px solid var(--pg-line);background:var(--pg-surface);color:var(--pg-text);border-radius:999px;padding:8px 14px;font:500 14px/1 var(--font-body);cursor:pointer;display:flex;align-items:center;gap:8px;min-height:40px}
+.tab .dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:var(--dot)}
+.tab[aria-selected="true"]{background:var(--pg-accent);color:var(--pg-bg);border-color:var(--pg-accent)}
+.tab:focus-visible{outline:2px solid var(--pg-accent);outline-offset:2px}
+
+/* 패널 */
+.panel{display:none;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start}
+.panel.active{display:grid}
+@media (max-width: 820px){ .panel{grid-template-columns:1fr} .phone-wrap{justify-content:center} }
+
+.phone-wrap{display:flex;justify-content:center}
+.spec{background:var(--pg-surface);border:1px solid var(--pg-line);border-radius:16px;padding:24px}
+.spec h2{margin:0 0 6px;font-size:20px}
+.spec .one{margin:0 0 20px;color:var(--pg-muted)}
+.spec h3{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--pg-muted);margin:20px 0 10px;font-weight:500}
+.spec p{margin:0;font-size:14px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.sw{border:1px solid var(--pg-line);border-radius:10px;overflow:hidden;font-size:12px}
+.sw .chip{height:48px}
+.sw .lab{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.sw .lab b{font-weight:500}
+.sw .lab code{font-family:"Roboto Mono",monospace;color:var(--pg-muted);font-size:11px}
+.type-sample{border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.type-sample .t1{font-size:20px;line-height:1.3}
+.type-sample .t2{font-size:14px}
+.type-sample .t3{font-size:12px;color:var(--pg-muted)}
+.icon-row{display:flex;gap:16px;align-items:center;margin-bottom:10px}
+.icon-row .ms{font-size:28px;color:var(--pg-text)}
+.foot{margin-top:28px;color:var(--pg-muted);font-size:13px;border-top:1px solid var(--pg-line);padding-top:14px}
+
+/* Material Symbols */
+.ms{font-family:var(--icon-font,"Material Symbols Outlined");font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:"FILL" var(--icon-fill,0),"wght" var(--icon-wght,400),"GRAD" 0,"opsz" 24}
+
+/* ===== 폰 프레임과 홈 화면 공통 구조 ===== */
+.phone{width:360px;height:760px;border-radius:30px;background:var(--bg);color:var(--text);box-shadow:0 20px 50px rgba(0,0,0,.25),0 0 0 8px #141414,0 0 0 9px #3a3a3a;overflow:hidden;position:relative;display:flex;flex-direction:column;font-family:var(--body-font);color-scheme:var(--scheme,light)}
+.statusbar{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font:500 12px/1 "Roboto",var(--body-font);color:var(--text)}
+.statusbar .ms{font-size:14px}
+.statusbar .right{display:flex;gap:6px;align-items:center}
+.topbar{display:flex;gap:10px;align-items:center;padding:8px 16px 4px}
+.search{flex:1;display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:var(--search-radius,24px);background:var(--surface);color:var(--muted);border:var(--search-border,0 solid transparent);font-size:14px}
+.search .ms{color:var(--muted)}
+.iconbtn{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--text)}
+.banner{margin:8px 16px 4px;padding:10px 14px;border-radius:var(--banner-radius,12px);background:var(--banner-bg);color:var(--banner-text);font-size:13px;display:flex;align-items:center;gap:8px;border:var(--banner-border,0 solid transparent)}
+.banner .ms{font-size:18px}
+.banner b{font-weight:500}
+.banner .go{margin-left:auto;font-weight:500}
+.grid{flex:1;overflow:hidden;padding:8px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:var(--grid-gap,12px);align-content:start}
+.card{position:relative;border-radius:var(--card-radius,12px);overflow:hidden;background:var(--surface);border:var(--card-border,0 solid transparent);box-shadow:var(--card-shadow,none)}
+.photo{aspect-ratio:1/1;position:relative;background:radial-gradient(120% 90% at 30% 25%,var(--p1),var(--p2) 70%);display:grid;place-items:center;overflow:hidden}
+.photo::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.18));pointer-events:none}
+.photo .emo{font-size:62px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));position:relative;z-index:1}
+.cap{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
+.cap .name{font:var(--name-font);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge-rec{position:absolute;top:8px;right:8px;z-index:2;display:flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:12px;background:var(--rec-bg);color:var(--rec-text);font:500 11px/1 var(--body-font)}
+.badge-rec .ms{font-size:16px;color:inherit}
+.badge-miss{position:absolute;top:8px;left:8px;z-index:2;height:22px;padding:0 8px;border-radius:11px;background:var(--miss-bg);color:var(--miss-text);font:500 11px/22px var(--body-font)}
+.card.missing .cap .name{color:var(--muted);font-weight:400}
+.fab{position:absolute;right:16px;bottom:20px;width:56px;height:56px;border-radius:var(--fab-radius,16px);background:var(--fab-bg);color:var(--fab-text);display:grid;place-items:center;box-shadow:var(--fab-shadow,0 6px 14px rgba(0,0,0,.25));z-index:5}
+.fab .ms{font-size:26px;color:inherit}
+.fade{position:absolute;left:0;right:0;bottom:0;height:72px;background:linear-gradient(transparent,var(--bg));pointer-events:none;z-index:4}
+
+/* ===== 1안 갤러리 화이트 ===== */
+.phone[data-concept="c1"]{--bg:#FFFFFF;--surface:#F4F4F2;--text:#1C1C1E;--muted:#6B6B70;--primary:#1C1C1E;--body-font:"Noto Sans KR",sans-serif;
+  --icon-font:"Material Symbols Outlined";--icon-wght:300;--search-radius:8px;--card-radius:4px;--grid-gap:14px;--name-font:500 14px/1.3 "Noto Sans KR",sans-serif;
+  --rec-bg:#D7263D;--rec-text:#fff;--miss-bg:#F4F4F2;--miss-text:#6B6B70;--banner-bg:#F4F4F2;--banner-text:#1C1C1E;--banner-radius:8px;--fab-bg:#1C1C1E;--fab-text:#fff;--fab-radius:16px}
+.phone[data-concept="c1"] .card{background:transparent}
+.phone[data-concept="c1"] .cap{padding:8px 2px 6px}
+.phone[data-concept="c1"] .cap .sub{font-weight:300;letter-spacing:-.01em}
+.phone[data-concept="c1"] .badge-rec{width:14px;height:14px;padding:0;border-radius:50%;top:10px;right:10px;box-shadow:0 0 0 2px #fff}
+.phone[data-concept="c1"] .badge-rec .ms,.phone[data-concept="c1"] .badge-rec span.t{display:none}
+.phone[data-concept="c1"] .badge-miss{background:#fff;border:1px solid #E3E3E0}
+
+/* ===== 2안 다크룸 ===== */
+.phone[data-concept="c2"]{--scheme:dark;--bg:#0E0E10;--surface:#1A1A1E;--text:#F2F2F0;--muted:#A2A2A8;--primary:#FFB300;--body-font:"Noto Sans KR",sans-serif;
+  --icon-font:"Material Symbols Rounded";--icon-fill:1;--icon-wght:400;--search-radius:24px;--card-radius:12px;--grid-gap:10px;--name-font:700 14px/1.3 "Noto Sans KR",sans-serif;
+  --rec-bg:rgba(14,14,16,.6);--rec-text:#FFB300;--miss-bg:rgba(14,14,16,.6);--miss-text:#F2F2F0;--banner-bg:#1A1A1E;--banner-text:#F2F2F0;--banner-radius:12px;--fab-bg:#FFB300;--fab-text:#1A1200;--fab-radius:28px}
+.phone[data-concept="c2"] .card{background:#000}
+.phone[data-concept="c2"] .photo::after{background:linear-gradient(transparent 45%,rgba(0,0,0,.82))}
+.phone[data-concept="c2"] .cap{position:absolute;left:0;right:0;bottom:0;padding:0 10px 10px;z-index:2}
+.phone[data-concept="c2"] .cap .sub{color:#D0D0D4}
+.phone[data-concept="c2"] .photo .emo{transform:translateY(-18px)}
+.phone[data-concept="c2"] .card.missing .cap .name{color:#D0D0D4}
+.phone[data-concept="c2"] .cap .date{font-family:"Roboto Mono",monospace;font-size:10px;color:#FFB300;letter-spacing:.04em;margin-top:2px}
+.phone[data-concept="c2"] .banner .ms,.phone[data-concept="c2"] .banner .go{color:#FFB300}
+.phone[data-concept="c2"] .badge-rec{backdrop-filter:blur(6px)}
+
+/* ===== 3안 밥상보 ===== */
+.phone[data-concept="c3"]{--bg:#F6F1E8;--surface:#FFFFFF;--text:#2B2B2B;--muted:#6E6659;--primary:#2B4C7E;--body-font:"Noto Sans KR",sans-serif;
+  --icon-font:"Material Symbols Outlined";--icon-wght:400;--search-radius:12px;--card-radius:8px;--grid-gap:10px;--name-font:400 15px/1.3 "Gowun Dodum","Noto Sans KR",sans-serif;
+  --rec-bg:#E9B949;--rec-text:#2B2B2B;--miss-bg:#FFFFFF;--miss-text:#6E6659;--banner-bg:#FBEFD0;--banner-text:#2B2B2B;--banner-radius:10px;--fab-bg:#2B4C7E;--fab-text:#fff;--fab-radius:16px}
+.phone[data-concept="c3"] .card{box-shadow:0 1px 0 rgba(43,43,43,.06)}
+.phone[data-concept="c3"] .photo{border-bottom:4px solid var(--cat,#8A8A8A)}
+.phone[data-concept="c3"] .cap .sub{display:flex;align-items:center;gap:6px}
+.phone[data-concept="c3"] .catchip{display:inline-block;padding:0 6px;height:16px;line-height:16px;border-radius:4px;font-size:10px;font-weight:500;color:#fff;background:var(--cat,#8A8A8A)}
+.phone[data-concept="c3"] .badge-miss{border:1px solid #E3DACB}
+.phone[data-concept="c3"] .search{border:1px solid #E3DACB}
+
+/* ===== 4안 스티커 보드 ===== */
+.phone[data-concept="c4"]{--bg:#FFFFFF;--surface:#FFFFFF;--text:#111111;--muted:#5A5A5A;--primary:#2962FF;--body-font:"Noto Sans KR",sans-serif;
+  --icon-font:"Material Symbols Rounded";--icon-wght:700;--search-radius:999px;--search-border:2px solid #111;--card-radius:18px;--card-border:2px solid #111;--card-shadow:4px 4px 0 #111;--grid-gap:14px;--name-font:700 14px/1.3 "Noto Sans KR",sans-serif;
+  --rec-bg:#FFD600;--rec-text:#111;--miss-bg:#fff;--miss-text:#111;--banner-bg:#FFD600;--banner-text:#111;--banner-border:2px solid #111;--banner-radius:14px;--fab-bg:#2962FF;--fab-text:#fff;--fab-radius:18px;--fab-shadow:4px 4px 0 #111}
+.phone[data-concept="c4"] .grid{padding-right:20px;padding-bottom:4px}
+.phone[data-concept="c4"] .cap .sub{font-weight:500}
+.phone[data-concept="c4"] .badge-rec{border:2px solid #111;border-radius:6px;transform:rotate(-6deg);top:6px;right:6px;height:26px;font-weight:700;font-size:12px}
+.phone[data-concept="c4"] .badge-rec .ms{display:none}
+.phone[data-concept="c4"] .badge-miss{border:2px solid #111;border-radius:6px}
+.phone[data-concept="c4"] .fab{border:2px solid #111}
+.phone[data-concept="c4"] .search{color:#111}
+.phone[data-concept="c4"] .search .ms{color:#111}
+
+/* ===== 5안 머티리얼 유 ===== */
+.phone[data-concept="c5"]{--bg:#F9FAEF;--surface:#EEEFE3;--text:#1A1C16;--muted:#44483D;--primary:#4C662B;--body-font:"Roboto","Noto Sans KR",sans-serif;
+  --icon-font:"Material Symbols Outlined";--icon-wght:400;--search-radius:28px;--card-radius:12px;--grid-gap:8px;--name-font:500 14px/1.3 "Roboto","Noto Sans KR",sans-serif;
+  --rec-bg:#DCE7C8;--rec-text:#151E0B;--miss-bg:#E8E9DE;--miss-text:#44483D;--banner-bg:#DCE7C8;--banner-text:#151E0B;--banner-radius:12px;--fab-bg:#CDEDA3;--fab-text:#102000;--fab-radius:16px}
+.phone[data-concept="c5"] .search{background:#E8E9DE;height:56px}
+.phone[data-concept="c5"] .search .ms{color:#44483D}
+.phone[data-concept="c5"] .banner .ms{color:#4C662B}
+.phone[data-concept="c5"] .badge-rec .ms{--icon-fill:1;color:#4C662B}
+.phone[data-concept="c5"] .fab{box-shadow:0 3px 8px rgba(0,0,0,.18)}
+
+@media (prefers-reduced-motion: no-preference){ .panel.active{animation:fade .18s ease-out} @keyframes fade{from{opacity:.4}to{opacity:1}} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>마이 맛집 아카이브 · 홈 화면 디자인 콘셉트 5안</h1>
+    <p>같은 홈 화면(사진 격자, IA.md 화면 1)을 다섯 가지 옷으로 입혔습니다. 탭을 눌러 비교하세요. 사진 자리는 이모지로 대신했습니다.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="디자인 콘셉트">
+    <button class="tab" role="tab" id="tab-c1" aria-controls="panel-c1" data-hash="gallery-white" style="--dot:#1C1C1E"><span class="dot"></span>1안 갤러리 화이트</button>
+    <button class="tab" role="tab" id="tab-c2" aria-controls="panel-c2" data-hash="darkroom" style="--dot:#FFB300"><span class="dot"></span>2안 다크룸</button>
+    <button class="tab" role="tab" id="tab-c3" aria-controls="panel-c3" data-hash="bapsangbo" style="--dot:#2B4C7E"><span class="dot"></span>3안 밥상보</button>
+    <button class="tab" role="tab" id="tab-c4" aria-controls="panel-c4" data-hash="sticker-board" style="--dot:#2962FF"><span class="dot"></span>4안 스티커 보드</button>
+    <button class="tab" role="tab" id="tab-c5" aria-controls="panel-c5" data-hash="material-you" style="--dot:#4C662B"><span class="dot"></span>5안 머티리얼 유</button>
+  </div>
+
+  <!-- 홈 화면 본문: 다섯 폰에 똑같이 복제된다 -->
+  <template id="home">
+    <div class="statusbar"><span>12:30</span><span class="right"><span class="ms">signal_cellular_alt</span><span class="ms">wifi</span><span class="ms">battery_full</span></span></div>
+    <div class="topbar">
+      <div class="search"><span class="ms">search</span><span>예: 홍대 파스타</span></div>
+      <div class="iconbtn"><span class="ms">settings</span></div>
+    </div>
+    <div class="banner"><span class="ms">backup</span><span><b>백업할 때가 됐어요</b> · 새 기록 23개</span><span class="go">설정</span></div>
+    <div class="grid">
+      <div class="card missing" style="--p1:#D9C7A8;--p2:#7A5B3A;--cat:#8A8A8A"><div class="photo"><span class="emo">🍲</span></div><span class="badge-miss">미입력</span><div class="cap"><div class="name">식당명 미입력</div><div class="sub">방문일 미입력 · 김치찌개</div></div></div>
+      <div class="card" style="--p1:#F3D9B1;--p2:#B5472F;--cat:#6B8E4E"><div class="photo"><span class="emo">🍝</span></div><span class="badge-rec"><span class="ms">star</span><span class="t">추천</span></span><div class="cap"><div class="name">오스테리아 길</div><div class="sub">홍대 · 봉골레 파스타 <span class="catchip" hidden>양식</span></div><div class="date">2026.12.20</div></div></div>
+      <div class="card" style="--p1:#E8C9A0;--p2:#6E3F1E;--cat:#2B4C7E"><div class="photo"><span class="emo">🍜</span></div><div class="cap"><div class="name">멘야 하나</div><div class="sub">합정 · 돈코츠 라멘 <span class="catchip" hidden>일식</span></div><div class="date">2026.12.18</div></div></div>
+      <div class="card" style="--p1:#DDE6EA;--p2:#5C7483;--cat:#C84B3C"><div class="photo"><span class="emo">🥣</span></div><span class="badge-rec"><span class="ms">star</span><span class="t">추천</span></span><div class="cap"><div class="name">을지 면가</div><div class="sub">을지로 · 평양냉면 <span class="catchip" hidden>한식</span></div><div class="date">2026.12.14</div></div></div>
+      <div class="card" style="--p1:#F1E3D0;--p2:#8C6240;--cat:#E08E6D"><div class="photo"><span class="emo">☕</span></div><div class="cap"><div class="name">커피 오후</div><div class="sub">성수 · 플랫화이트 <span class="catchip" hidden>카페·디저트</span></div><div class="date">2026.12.11</div></div></div>
+      <div class="card" style="--p1:#E9B98F;--p2:#7A2E1C;--cat:#E9B949"><div class="photo"><span class="emo">🍢</span></div><div class="cap"><div class="name">홍루 양꼬치</div><div class="sub">종로 · 양꼬치 <span class="catchip" hidden>중식</span></div><div class="date">2026.12.06</div></div></div>
+      <div class="card" style="--p1:#F6D7A8;--p2:#9A4A2A;--cat:#6B8E4E"><div class="photo"><span class="emo">🍔</span></div><div class="cap"><div class="name">소금집</div><div class="sub">망원 · 수제버거 <span class="catchip" hidden>양식</span></div><div class="date">2026.11.29</div></div></div>
+      <div class="card" style="--p1:#F4E1DA;--p2:#8E3B3B;--cat:#2B4C7E"><div class="photo"><span class="emo">🍣</span></div><span class="badge-rec"><span class="ms">star</span><span class="t">추천</span></span><div class="cap"><div class="name">바다 초밥</div><div class="sub">연남 · 모둠 초밥 <span class="catchip" hidden>일식</span></div><div class="date">2026.11.22</div></div></div>
+    </div>
+    <div class="fade"></div>
+    <div class="fab"><span class="ms">add</span></div>
+  </template>
+
+  <!-- 1안 -->
+  <section class="panel" id="panel-c1" role="tabpanel" aria-labelledby="tab-c1">
+    <div class="phone-wrap"><div class="phone" data-concept="c1"></div></div>
+    <aside class="spec" style="--icon-font:'Material Symbols Outlined';--icon-wght:300">
+      <h2>1안. 갤러리 화이트</h2>
+      <p class="one">미술관의 흰 벽처럼, 화면에서 색이 있는 것은 음식 사진뿐이다.</p>
+      <h3>컬러 팔레트</h3>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#1C1C1E"></div><div class="lab"><b>Primary 차콜</b><code>#1C1C1E</code></div></div>
+        <div class="sw"><div class="chip" style="background:#D7263D"></div><div class="lab"><b>Secondary 레드 닷</b><code>#D7263D</code></div></div>
+        <div class="sw"><div class="chip" style="background:#FFFFFF;border-bottom:1px solid #eee"></div><div class="lab"><b>Background 순백</b><code>#FFFFFF</code></div></div>
+        <div class="sw"><div class="chip" style="background:#F4F4F2"></div><div class="lab"><b>Surface 웜 그레이</b><code>#F4F4F2</code></div></div>
+        <div class="sw"><div class="chip" style="background:#6B6B70"></div><div class="lab"><b>Text 보조</b><code>#6B6B70</code></div></div>
+      </div>
+      <h3>타이포그래피</h3>
+      <div class="type-sample" style="font-family:'Noto Sans KR'"><div class="t1" style="font-weight:500;letter-spacing:-.01em">오스테리아 길</div><div class="t2" style="font-weight:300">홍대 · 봉골레 파스타</div><div class="t3">Noto Sans KR 300 / 500 두 굵기만. 제목 글꼴 없음, 자간 -1%</div></div>
+      <h3>아이콘 / 일러스트</h3>
+      <div class="icon-row"><span class="ms">search</span><span class="ms">settings</span><span class="ms">add</span><span class="ms">photo_library</span><span class="ms">star</span></div>
+      <p>Material Symbols Outlined, 굵기 300의 가는 선. 일러스트 없음. 추천은 빨간 점 하나, 사진 모서리 4dp.</p>
+      <h3>분위기와 무드</h3>
+      <p>조용한 사진전. 사진이 전부이고 UI는 뒤로 물러난다. 사진 품질이 좋을수록 돋보이고, 어둡거나 흐린 사진이 많으면 밋밋해질 수 있다.</p>
+    </aside>
+  </section>
+
+  <!-- 2안 -->
+  <section class="panel" id="panel-c2" role="tabpanel" aria-labelledby="tab-c2">
+    <div class="phone-wrap"><div class="phone" data-concept="c2"></div></div>
+    <aside class="spec" style="--icon-font:'Material Symbols Rounded';--icon-fill:1;--icon-wght:400">
+      <h2>2안. 다크룸</h2>
+      <p class="one">사진 암실의 앰버 안전등 아래에서 음식 사진이 빛난다.</p>
+      <h3>컬러 팔레트</h3>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#FFB300"></div><div class="lab"><b>Primary 앰버</b><code>#FFB300</code></div></div>
+        <div class="sw"><div class="chip" style="background:#9AA0A6"></div><div class="lab"><b>Secondary 쿨 그레이</b><code>#9AA0A6</code></div></div>
+        <div class="sw"><div class="chip" style="background:#0E0E10"></div><div class="lab"><b>Background 잉크 블랙</b><code>#0E0E10</code></div></div>
+        <div class="sw"><div class="chip" style="background:#1A1A1E"></div><div class="lab"><b>Surface 다크 그레이</b><code>#1A1A1E</code></div></div>
+        <div class="sw"><div class="chip" style="background:#F2F2F0"></div><div class="lab"><b>Text 오프 화이트</b><code>#F2F2F0</code></div></div>
+      </div>
+      <h3>타이포그래피</h3>
+      <div class="type-sample" style="font-family:'Noto Sans KR';background:#0E0E10;color:#F2F2F0;border-color:#2a2a30"><div class="t1" style="font-weight:700">오스테리아 길</div><div class="t2" style="color:#D0D0D4">홍대 · 봉골레 파스타</div><div class="t3" style="font-family:'Roboto Mono';color:#FFB300;letter-spacing:.04em">2026.12.20 · 23 RECORDS</div><div class="t3" style="color:#A2A2A8">Noto Sans KR 400 / 700, 숫자는 Roboto Mono</div></div>
+      <h3>아이콘 / 일러스트</h3>
+      <div class="icon-row"><span class="ms">search</span><span class="ms">settings</span><span class="ms">add</span><span class="ms">photo_library</span><span class="ms">star</span></div>
+      <p>Material Symbols Rounded, 채움(FILL 1). 어두운 바탕에서 가는 선은 사라지므로 면 아이콘을 쓴다. 글자는 사진 위에 올리고 아래에 검은 그라데이션을 깐다.</p>
+      <h3>분위기와 무드</h3>
+      <p>밤에 침대에서 넘겨 보는 피드. 사진 색이 가장 진하게 살아나고 어두운 식당 사진도 자연스럽다. 밝은 야외에서는 반사가 신경 쓰일 수 있다. 다크 전용이라 테마가 한 벌이다.</p>
+    </aside>
+  </section>
+
+  <!-- 3안 -->
+  <section class="panel" id="panel-c3" role="tabpanel" aria-labelledby="tab-c3">
+    <div class="phone-wrap"><div class="phone" data-concept="c3"></div></div>
+    <aside class="spec" style="--icon-font:'Material Symbols Outlined';--icon-wght:400">
+      <h2>3안. 밥상보</h2>
+      <p class="one">조각보처럼 색 조각을 이어 붙인 격자. 카테고리마다 정해진 색이 있어 훑기만 해도 종류가 보인다.</p>
+      <h3>컬러 팔레트</h3>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#2B4C7E"></div><div class="lab"><b>Primary 쪽빛</b><code>#2B4C7E</code></div></div>
+        <div class="sw"><div class="chip" style="background:#E9B949"></div><div class="lab"><b>Secondary 치자</b><code>#E9B949</code></div></div>
+        <div class="sw"><div class="chip" style="background:#F6F1E8"></div><div class="lab"><b>Background 모시</b><code>#F6F1E8</code></div></div>
+        <div class="sw"><div class="chip" style="background:#FFFFFF;border-bottom:1px solid #eee"></div><div class="lab"><b>Surface 흰색</b><code>#FFFFFF</code></div></div>
+        <div class="sw"><div class="chip" style="background:#2B2B2B"></div><div class="lab"><b>Text 먹색</b><code>#2B2B2B</code></div></div>
+      </div>
+      <p style="margin-top:10px;font-size:13px">카테고리 색: <span style="color:#C84B3C">■</span> 한식 홍화 <span style="color:#E9B949">■</span> 중식 치자 <span style="color:#2B4C7E">■</span> 일식 쪽빛 <span style="color:#6B8E4E">■</span> 양식 쑥색 <span style="color:#7A4E8C">■</span> 아시안 자색 <span style="color:#E08E6D">■</span> 카페·디저트 살구 <span style="color:#8A8A8A">■</span> 기타</p>
+      <h3>타이포그래피</h3>
+      <div class="type-sample" style="background:#F6F1E8;color:#2B2B2B;border-color:#E3DACB"><div class="t1" style="font-family:'Gowun Dodum'">오스테리아 길</div><div class="t2" style="font-family:'Noto Sans KR'">홍대 · 봉골레 파스타</div><div class="t3" style="color:#6E6659">제목 Gowun Dodum(둥근 고딕) / 본문 Noto Sans KR</div></div>
+      <h3>아이콘 / 일러스트</h3>
+      <div class="icon-row"><span class="ms">search</span><span class="ms">settings</span><span class="ms">add</span><span class="ms">photo_library</span><span class="ms">star</span></div>
+      <p>Material Symbols Outlined 400. 카테고리는 아이콘 대신 색 칩과 사진 아래 색 띠로 구분한다. 빈 화면에는 밥상보 면 일러스트 한 장.</p>
+      <h3>분위기와 무드</h3>
+      <p>정갈한 집밥상. 따뜻하지만 들뜨지 않는다. 색이 많아 사진보다 '분류'가 먼저 보인다.</p>
+    </aside>
+  </section>
+
+  <!-- 4안 -->
+  <section class="panel" id="panel-c4" role="tabpanel" aria-labelledby="tab-c4">
+    <div class="phone-wrap"><div class="phone" data-concept="c4"></div></div>
+    <aside class="spec" style="--icon-font:'Material Symbols Rounded';--icon-wght:700">
+      <h2>4안. 스티커 보드</h2>
+      <p class="one">흰 보드에 두꺼운 검은 선으로 그린 카드와 노란 '추천' 스티커. 기록이 놀이처럼 느껴진다.</p>
+      <h3>컬러 팔레트</h3>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#2962FF"></div><div class="lab"><b>Primary 코발트</b><code>#2962FF</code></div></div>
+        <div class="sw"><div class="chip" style="background:#FFD600"></div><div class="lab"><b>Secondary 레몬</b><code>#FFD600</code></div></div>
+        <div class="sw"><div class="chip" style="background:#FFFFFF;border-bottom:1px solid #eee"></div><div class="lab"><b>Background 흰색</b><code>#FFFFFF</code></div></div>
+        <div class="sw"><div class="chip" style="background:#fff;border:2px solid #111;border-radius:8px;margin:6px"></div><div class="lab"><b>Surface 흰색 + 2dp 윤곽선</b><code>#111111</code></div></div>
+        <div class="sw"><div class="chip" style="background:#111111"></div><div class="lab"><b>Text 블랙</b><code>#111111</code></div></div>
+      </div>
+      <h3>타이포그래피</h3>
+      <div class="type-sample" style="border:2px solid #111;box-shadow:4px 4px 0 #111;background:#fff;color:#111"><div class="t1" style="font-family:'Black Han Sans';font-size:24px">내 맛집 23곳</div><div class="t2" style="font-family:'Noto Sans KR';font-weight:700">오스테리아 길</div><div class="t3" style="font-family:'Noto Sans KR';font-weight:500;color:#5A5A5A">홍대 · 봉골레 파스타 · 제목 Black Han Sans / 본문 Noto Sans KR 500·700</div></div>
+      <h3>아이콘 / 일러스트</h3>
+      <div class="icon-row"><span class="ms">search</span><span class="ms">settings</span><span class="ms">add</span><span class="ms">photo_library</span><span class="ms">star</span></div>
+      <p>Material Symbols Rounded 700. 카드·버튼에 2dp 검은 윤곽선과 흐림 없는 4dp 그림자. 추천은 -6도 기울인 레몬 스티커. 일러스트는 두꺼운 선의 음식 낙서.</p>
+      <h3>분위기와 무드</h3>
+      <p>냉장고에 붙인 메모판. 유쾌하고 손맛이 있다. UI가 앞으로 나와 사진이 평범해도 화면이 살아 보인다.</p>
+    </aside>
+  </section>
+
+  <!-- 5안 -->
+  <section class="panel" id="panel-c5" role="tabpanel" aria-labelledby="tab-c5">
+    <div class="phone-wrap"><div class="phone" data-concept="c5"></div></div>
+    <aside class="spec" style="--icon-font:'Material Symbols Outlined';--icon-wght:400">
+      <h2>5안. 머티리얼 유</h2>
+      <p class="one">구글 기본 앱과 한 식구처럼 보이는 M3 정석. 폰 배경화면 색을 따라가는 다이내믹 컬러를 켠다.</p>
+      <h3>컬러 팔레트 (다이내믹 컬러를 끈 기본값)</h3>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#4C662B"></div><div class="lab"><b>Primary 올리브</b><code>#4C662B</code></div></div>
+        <div class="sw"><div class="chip" style="background:#CDEDA3"></div><div class="lab"><b>Primary Container</b><code>#CDEDA3</code></div></div>
+        <div class="sw"><div class="chip" style="background:#DCE7C8"></div><div class="lab"><b>Secondary Container</b><code>#DCE7C8</code></div></div>
+        <div class="sw"><div class="chip" style="background:#F9FAEF"></div><div class="lab"><b>Background Surface</b><code>#F9FAEF</code></div></div>
+        <div class="sw"><div class="chip" style="background:#E8E9DE"></div><div class="lab"><b>Surface Container High</b><code>#E8E9DE</code></div></div>
+        <div class="sw"><div class="chip" style="background:#1A1C16"></div><div class="lab"><b>Text 온서피스</b><code>#1A1C16</code></div></div>
+      </div>
+      <h3>타이포그래피</h3>
+      <div class="type-sample" style="background:#F9FAEF;color:#1A1C16;border-color:#DADBD0"><div class="t1" style="font-family:'Roboto','Noto Sans KR';font-weight:400;font-size:24px">첫 음식 사진을 올려 보세요</div><div class="t2" style="font-family:'Roboto','Noto Sans KR';font-weight:500">오스테리아 길</div><div class="t3" style="color:#44483D">M3 타입 스케일: Headline Small 24 / Title Small 14 / Body Small 12, Roboto + Noto Sans KR</div></div>
+      <h3>아이콘 / 일러스트</h3>
+      <div class="icon-row"><span class="ms">search</span><span class="ms">settings</span><span class="ms">add</span><span class="ms">photo_library</span><span class="ms" style="--icon-fill:1">star</span></div>
+      <p>Material Symbols Outlined 400, 선택 시 채움. M3 Search bar, 12dp Filled card, 별이 든 Assist chip, Primary Container 색의 FAB. 구글식 면 일러스트.</p>
+      <h3>분위기와 무드</h3>
+      <p>익숙하고 안정적. '내가 만든 앱' 느낌은 가장 약하지만 폰의 다른 앱과 가장 자연스럽게 어울리고, Compose의 Material 3 기본 컴포넌트를 그대로 써서 가장 빨리 만든다.</p>
+    </aside>
+  </section>
+
+  <p class="foot">다섯 안 모두 같은 화면 구성을 따릅니다: 검색창과 [설정], 백업 알림 줄, 2열 사진 격자(방문일이 빈 '미입력' 기록이 맨 위), 오른쪽 아래 [+] 버튼. 콘셉트별 설명과 비교표는 docs/DESIGN.md에 있습니다.</p>
+</div>
+
+<script>
+(function(){
+  var tpl = document.getElementById('home');
+  var phones = document.querySelectorAll('.phone');
+  phones.forEach(function(p){
+    p.appendChild(tpl.content.cloneNode(true));
+    var c = p.getAttribute('data-concept');
+    if (c === 'c3') p.querySelectorAll('.catchip').forEach(function(el){ el.hidden = false; });
+    if (c !== 'c2') p.querySelectorAll('.date').forEach(function(el){ el.remove(); });
+  });
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  function show(hash){
+    var tab = tabs.filter(function(t){ return t.getAttribute('data-hash') === hash; })[0] || tabs[0];
+    tabs.forEach(function(t){ var on = t === tab; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
+    panels.forEach(function(p){ p.classList.toggle('active', p.id === tab.getAttribute('aria-controls')); });
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ location.hash = t.getAttribute('data-hash'); show(t.getAttribute('data-hash')); });
+    t.addEventListener('keydown', function(e){
+      var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
+      if (j < 0 && e.key !== 'ArrowLeft') return;
+      j = (j + tabs.length) % tabs.length; tabs[j].focus(); tabs[j].click(); e.preventDefault();
+    });
+  });
+  window.addEventListener('hashchange', function(){ show(location.hash.slice(1)); });
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
