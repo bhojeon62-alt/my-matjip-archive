@@ -16,10 +16,10 @@
 
 | 항목 | 상태 | 할 일 |
 | --- | --- | --- |
-| Android Studio | 없음 | 1단계에서 설치 |
-| Android SDK, ADB | 없음 | Android Studio가 함께 설치 |
-| JDK | 없음 | Android Studio에 포함(따로 설치 안 함) |
-| Flutter | 없음 | Flutter로 결정할 때만 설치 |
+| Android Studio | **설치됨**(2026.2.3.7, `C:\Program Files\Android\Android Studio`) | 2026-12-26 winget으로 설치 |
+| Android SDK, ADB | **설치됨**(`C:\Users\USER\AppData\Local\Android\Sdk`: platform-tools 37.0.3, platforms/android-36, build-tools/36.0.0, cmdline-tools 24.0) | 명령줄로 설치. compileSdk·targetSdk는 36 |
+| JDK | **있음**(Android Studio 내장 JBR, OpenJDK 25, `C:\Program Files\Android\Android Studio\jbr`) | 따로 설치 안 함. 명령줄 빌드 때 JAVA_HOME을 여기로 |
+| Flutter | 없음 | 쓰지 않기로 확정 |
 | Git, GitHub 동기화 | 있음(5분마다 자동 커밋·push) | 서명 키가 올라가지 않도록 .gitignore에 미리 막아 둠(완료) |
 | 메모리 / 디스크 | 16GB / 73GB 여유 | 충분. Android Studio와 SDK에 약 15GB 필요 |
 
@@ -49,8 +49,8 @@
 
 ### 1단계. 환경 준비 (사람이 한다)
 
-- [ ] Android Studio 최신 안정 버전을 설치한다(developer.android.com/studio). 설치 중 'Android SDK', 'Android SDK Platform', 'Android Virtual Device'를 모두 켠다. JDK는 함께 들어온다.
-- [ ] 처음 실행 때 SDK 다운로드를 끝낸다(인터넷 필요, 수 GB).
+- [x] Android Studio 최신 안정 버전을 설치한다. (2026-12-26 완료, winget)
+- [x] SDK를 받는다. (2026-12-26 완료. 명령줄로 받았으므로 Android Studio를 처음 열면 설정 마법사가 뜨는데, SDK 위치가 `C:\Users\USER\AppData\Local\Android\Sdk`로 잡혀 있으면 그대로 다음을 누른다. 에뮬레이터는 쓰지 않으므로 받지 않아도 된다.)
 - [ ] 폰에서 설정 → 휴대전화 정보 → 빌드 번호를 7번 눌러 개발자 옵션을 켜고, 개발자 옵션 → USB 디버깅을 켠다.
 - [ ] 폰의 안드로이드 버전을 적어 둔다(10 이상이어야 한다. TRD 2장): ______
 - [ ] 충전 전용이 아닌 USB 케이블로 PC에 연결하고, 폰의 'USB 디버깅 허용' 창에서 허용한다.
@@ -58,7 +58,7 @@
 - [ ] 백업 파일을 둘 곳을 정한다(구글 드라이브 등): ______
 - [ ] Android Studio에서 `my-matjip-archive` 폴더를 연다. 코드는 이 폴더 바로 아래에 만든다(TRD 5장의 폴더 구조).
 
-**완료 조건:** Android Studio의 기기 목록에 내 폰 이름이 보인다.
+**완료 조건:** Android Studio의 기기 목록에 내 폰 이름이 보인다. (또는 에이전트가 `adb devices`로 확인해 준다. 2026-12-26 현재 연결된 폰 없음.)
 
 ### 2단계. 빈 앱 + 테마 + 서명 키 + 데이터 보호 설정
 
