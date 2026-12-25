@@ -4,6 +4,7 @@ import androidx.room3.testing.MigrationTestHelper
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.runBlocking
 import kr.biho.matjip.data.db.AppDatabase
 import org.junit.Rule
 import org.junit.Test
@@ -29,7 +30,7 @@ class MigrationTest {
     )
 
     @Test
-    fun currentSchemaMatchesExportedJson() {
+    fun currentSchemaMatchesExportedJson() = runBlocking {
         helper.createDatabase(AppDatabase.LATEST_VERSION).close()
         helper.runMigrationsAndValidate(AppDatabase.LATEST_VERSION, AppDatabase.MIGRATIONS.toList()).close()
     }

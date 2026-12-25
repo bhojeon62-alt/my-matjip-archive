@@ -96,8 +96,10 @@
 
 **완료 조건**
 
-- [ ] 자동 시험이 통과한다: 공백 정리, 빈칸 판단, EXIF 날짜(자정 전후 사진), 방향 적용, 짝 없는 사진 정리, 스키마 마이그레이션 시험 뼈대.
-- [ ] `app/schemas/`에 버전 1 JSON이 커밋되어 있다.
+- [x] 자동 시험이 통과한다: 공백 정리, 빈칸 판단, EXIF 날짜(자정 전후 사진), 방향 적용, 짝 없는 사진 정리, 스키마 마이그레이션 시험 뼈대. (2026-12-26: PC 시험 22개 통과. 마이그레이션 시험과 DB 왕복 시험은 폰에서 도는 androidTest로 두었고 컴파일까지 확인. 폰 연결 뒤 `.\gradlew.bat connectedDebugAndroidTest`로 돌린다)
+- [x] `app/schemas/`에 버전 1 JSON이 커밋되어 있다. (`app/schemas/kr.biho.matjip.data.db.AppDatabase/1.json`, 열 10개가 TRD 3장 표와 일치)
+
+**2026-12-26 진행 기록.** 코드는 `app/src/main/kotlin/kr/biho/matjip/data/` 아래에 있다. db/(Room 3 엔티티·DAO·DB, BundledSQLiteDriver), photo/(임시 복사, EXIF 촬영일·방향, 2048px·JPEG 85 축소, 순수 계산은 ImageRules), settings/(DataStore의 last_backup_at), TextRules(공백 정리), Record(모델, isIncomplete), StartupCleanup(UC-18). AppContainer가 이것들을 하나씩 만들고 MatjipApplication이 시작 시 정리를 뒤에서 돌린다. 실제 사진(세로·가로, 촬영일 없는 사진)으로 줄이기·돌리기가 맞는지는 4단계에서 폰으로 확인한다.
 
 **에이전트에게 줄 지시**
 
