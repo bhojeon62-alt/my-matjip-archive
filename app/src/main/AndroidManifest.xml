@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 인터넷 권한을 넣지 않는다(TRD.md 1장). -->
+
+    <application
+        android:name=".MatjipApplication"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/Theme.Matjip"
+        android:allowBackup="false"
+        android:hasFragileUserData="true"
+        android:supportsRtl="true">
+        <!-- allowBackup=false: 안드로이드 자동 백업을 끈다(TRD.md 6장 규칙 5).
+             hasFragileUserData=true: 앱을 지울 때 '데이터 보존' 선택지를 띄운다(규칙 6). -->
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

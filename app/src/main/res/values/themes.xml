@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 실제 색·글꼴은 Compose 테마(ui/theme)가 정한다. 여기는 앱이 뜨는 순간의 창 배경만 다크룸 바탕으로 맞춘다. -->
+    <style name="Theme.Matjip" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0E0E10</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

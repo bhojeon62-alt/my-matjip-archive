@@ -17,7 +17,7 @@
 | 항목 | 상태 | 할 일 |
 | --- | --- | --- |
 | Android Studio | **설치됨**(2026.2.3.7, `C:\Program Files\Android\Android Studio`) | 2026-12-26 winget으로 설치 |
-| Android SDK, ADB | **설치됨**(`C:\Users\USER\AppData\Local\Android\Sdk`: platform-tools 37.0.3, platforms/android-36, build-tools/36.0.0, cmdline-tools 24.0) | 명령줄로 설치. compileSdk·targetSdk는 36 |
+| Android SDK, ADB | **설치됨**(`C:\Users\USER\AppData\Local\Android\Sdk`: platform-tools 37.0.3, platforms/android-36·android-37.2, build-tools/36.0.0, cmdline-tools 24.0) | 명령줄로 설치. compileSdk 37.2(최신 Compose·Coil이 요구), targetSdk 36 |
 | JDK | **있음**(Android Studio 내장 JBR, OpenJDK 25, `C:\Program Files\Android\Android Studio\jbr`) | 따로 설치 안 함. 명령줄 빌드 때 JAVA_HOME을 여기로 |
 | Flutter | 없음 | 쓰지 않기로 확정 |
 | Git, GitHub 동기화 | 있음(5분마다 자동 커밋·push) | 서명 키가 올라가지 않도록 .gitignore에 미리 막아 둠(완료) |

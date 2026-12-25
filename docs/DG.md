@@ -1,7 +1,7 @@
 # 마이 맛집 아카이브 디자인 가이드(DG)
 
 - 작성일: 2026-12-26
-- 고친 날: 2026-12-26 (검토 반영 → 같은 날 2안 '다크룸' 확정, 네 화면 시안 반영)
+- 고친 날: 2026-12-26 (검토 반영 → 같은 날 2안 '다크룸' 확정, 네 화면 시안 반영, 글꼴 라이선스 정정)
 - 작성자: 전병호
 - 기준 문서: PRD.md, IA.md, TRD.md, UC.md
 - 함께 보는 파일: design_screens.html (확정안 네 화면의 상태별 시안), design_mockup.html (콘셉트 5안 비교. 참고용)
@@ -192,7 +192,7 @@ M3 역할 이름을 그대로 쓴다. 크기 sp, 줄 간격은 한글에 맞춰 
 | 쓰임 | 글꼴 | 넣는 방법 |
 | --- | --- | --- |
 | 모든 한글·본문 | Noto Sans KR 400 / 500 / 700 | 안드로이드 기본 한글 글꼴(Noto Sans CJK)과 같아 시스템 글꼴을 쓴다. 파일 없음 |
-| 날짜, 개수, 시각 | Roboto Mono 400 / 500 | Google Fonts에서 받아 `res/font/roboto_mono.ttf`로 넣는다. Apache 2.0 라이선스. 약 100KB |
+| 날짜, 개수, 시각 | Roboto Mono 400 / 500 | 공식 저장소(github.com/googlefonts/RobotoMono)에서 받아 `res/font/roboto_mono_regular.ttf`, `roboto_mono_medium.ttf`로 넣는다(2단계에서 넣음). SIL Open Font License 1.1, 라이선스 파일은 `app/licenses/`에 둔다(res 폴더에는 글꼴 파일만 들어갈 수 있다). 둘 합쳐 약 250KB |
 | 영문·숫자 일반 | Roboto | 시스템 글꼴. 파일 없음 |
 
 격자 칸의 식당명은 Title Small을 700으로 올려 사진 위에서도 또렷하게 한다. 그 외는 2항 타입 스케일 그대로.
