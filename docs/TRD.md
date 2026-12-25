@@ -157,7 +157,7 @@
 
 ```
 my-matjip-archive
-├─ docs/             PRD.md, IA.md, TRD.md, UC.md
+├─ docs/             PRD.md, IA.md, TRD.md, UC.md, DG.md, design_mockup.html
 └─ app/ (안드로이드 코드)
    ├─ schemas/       Room 스키마 기록(자동 생성, 커밋한다. 마이그레이션 시험에 쓴다)
    ├─ data/          기록 저장, 사진 파일, 설정

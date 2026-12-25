@@ -1,6 +1,6 @@
 # my-matjip-archive
 
-`docs/` 폴더의 기획 문서(PRD, IA, TRD, UC)를 PC와 GitHub 양쪽에서 수정하고 자동으로 맞춥니다.
+`docs/` 폴더의 기획 문서(PRD, IA, TRD, UC, DG)와 디자인 목업를 PC와 GitHub 양쪽에서 수정하고 자동으로 맞춥니다.
 
 ## 자동 동기화
 - 윈도우 작업 스케줄러 `MatjipArchiveSync`가 5분마다 `sync.vbs` → `sync.ps1`을 실행합니다.

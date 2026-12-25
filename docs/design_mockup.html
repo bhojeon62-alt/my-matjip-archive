@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>맛집 아카이브 디자인 콘셉트</title>
-<meta name="claude:search" content="개인용 음식 사진 기록 앱 '마이 맛집 아카이브'의 홈 화면(사진 격자)을 다섯 가지 디자인 콘셉트로 그린 목업. 탭을 눌러 갤러리 화이트, 다크룸, 밥상보, 스티커 보드, 머티리얼 유 다섯 안을 전환하며 같은 화면을 비교하고, 각 안의 컬러 팔레트·글꼴·아이콘 방향·분위기를 옆에서 읽는다. 안드로이드 Material Design 3 기준의 디자인 시안 비교 페이지.">
+<meta name="claude:search" content="개인용 음식 사진 기록 앱 '마이 맛집 아카이브'의 홈 화면(사진 격자)을 다섯 가지 디자인 콘셉트로 그린 목업. 탭을 눌러 갤러리 화이트, 다크룸, 밥상보, 스티커 보드, 머티리얼 유 다섯 안을 전환하며 같은 화면을 비교하고, 각 안의 컬러 팔레트·글꼴·아이콘 방향·분위기를 옆에서 읽는다. 라이트 콘셉트는 다크 테마로도 바꿔 볼 수 있다. 안드로이드 Material Design 3 기준의 디자인 시안 비교 페이지.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Gowun+Dodum&family=Black+Han+Sans&family=Roboto+Mono:wght@400;500&family=Roboto:wght@400;500&display=swap">
@@ -77,7 +77,7 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
 .banner .ms{font-size:18px}
 .banner b{font-weight:500}
 .banner .go{margin-left:auto;font-weight:500}
-.grid{flex:1;overflow:hidden;padding:8px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:var(--grid-gap,12px);align-content:start}
+.grid{flex:1;overflow:hidden;padding:8px 16px 0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:var(--grid-gap,12px);align-content:start}
 .card{position:relative;border-radius:var(--card-radius,12px);overflow:hidden;background:var(--surface);border:var(--card-border,0 solid transparent);box-shadow:var(--card-shadow,none)}
 .photo{aspect-ratio:1/1;position:relative;background:radial-gradient(120% 90% at 30% 25%,var(--p1),var(--p2) 70%);display:grid;place-items:center;overflow:hidden}
 .photo::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.18));pointer-events:none}
@@ -99,7 +99,7 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
   --rec-bg:#D7263D;--rec-text:#fff;--miss-bg:#F4F4F2;--miss-text:#6B6B70;--banner-bg:#F4F4F2;--banner-text:#1C1C1E;--banner-radius:8px;--fab-bg:#1C1C1E;--fab-text:#fff;--fab-radius:16px}
 .phone[data-concept="c1"] .card{background:transparent}
 .phone[data-concept="c1"] .cap{padding:8px 2px 6px}
-.phone[data-concept="c1"] .cap .sub{font-weight:300;letter-spacing:-.01em}
+.phone[data-concept="c1"] .cap .sub{font-weight:400;letter-spacing:-.01em}
 .phone[data-concept="c1"] .badge-rec{width:14px;height:14px;padding:0;border-radius:50%;top:10px;right:10px;box-shadow:0 0 0 2px #fff}
 .phone[data-concept="c1"] .badge-rec .ms,.phone[data-concept="c1"] .badge-rec span.t{display:none}
 .phone[data-concept="c1"] .badge-miss{background:#fff;border:1px solid #E3E3E0}
@@ -107,7 +107,7 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
 /* ===== 2안 다크룸 ===== */
 .phone[data-concept="c2"]{--scheme:dark;--bg:#0E0E10;--surface:#1A1A1E;--text:#F2F2F0;--muted:#A2A2A8;--primary:#FFB300;--body-font:"Noto Sans KR",sans-serif;
   --icon-font:"Material Symbols Rounded";--icon-fill:1;--icon-wght:400;--search-radius:24px;--card-radius:12px;--grid-gap:10px;--name-font:700 14px/1.3 "Noto Sans KR",sans-serif;
-  --rec-bg:rgba(14,14,16,.6);--rec-text:#FFB300;--miss-bg:rgba(14,14,16,.6);--miss-text:#F2F2F0;--banner-bg:#1A1A1E;--banner-text:#F2F2F0;--banner-radius:12px;--fab-bg:#FFB300;--fab-text:#1A1200;--fab-radius:28px}
+  --rec-bg:rgba(14,14,16,.6);--rec-text:#FFB300;--miss-bg:rgba(14,14,16,.6);--miss-text:#F2F2F0;--banner-bg:#1A1A1E;--banner-text:#F2F2F0;--banner-radius:12px;--fab-bg:#FFB300;--fab-text:#1A1200;--fab-radius:16px}
 .phone[data-concept="c2"] .card{background:#000}
 .phone[data-concept="c2"] .photo::after{background:linear-gradient(transparent 45%,rgba(0,0,0,.82))}
 .phone[data-concept="c2"] .cap{position:absolute;left:0;right:0;bottom:0;padding:0 10px 10px;z-index:2}
@@ -125,7 +125,8 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
 .phone[data-concept="c3"] .card{box-shadow:0 1px 0 rgba(43,43,43,.06)}
 .phone[data-concept="c3"] .photo{border-bottom:4px solid var(--cat,#8A8A8A)}
 .phone[data-concept="c3"] .cap .sub{display:flex;align-items:center;gap:6px}
-.phone[data-concept="c3"] .catchip{display:inline-block;padding:0 6px;height:16px;line-height:16px;border-radius:4px;font-size:10px;font-weight:500;color:#fff;background:var(--cat,#8A8A8A)}
+.phone[data-concept="c3"] .catchip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--text)}
+.phone[data-concept="c3"] .catchip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cat,#8A8A8A);flex:none}
 .phone[data-concept="c3"] .badge-miss{border:1px solid #E3DACB}
 .phone[data-concept="c3"] .search{border:1px solid #E3DACB}
 
@@ -151,6 +152,23 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
 .phone[data-concept="c5"] .banner .ms{color:#4C662B}
 .phone[data-concept="c5"] .badge-rec .ms{--icon-fill:1;color:#4C662B}
 .phone[data-concept="c5"] .fab{box-shadow:0 3px 8px rgba(0,0,0,.18)}
+
+/* ===== 다크 테마(1·3·4·5안). 2안은 다크 전용 ===== */
+.phone[data-concept="c1"][data-dark="1"]{--scheme:dark;--bg:#121212;--surface:#1E1E1E;--text:#ECECEA;--muted:#A9A9AE;--rec-bg:#FF5A6A;--miss-bg:#1E1E1E;--miss-text:#A9A9AE;--banner-bg:#1E1E1E;--banner-text:#ECECEA;--fab-bg:#ECECEA;--fab-text:#1C1C1E}
+.phone[data-concept="c1"][data-dark="1"] .badge-rec{box-shadow:0 0 0 2px #121212}
+.phone[data-concept="c1"][data-dark="1"] .badge-miss{background:#1E1E1E;border-color:#2E2E2E}
+.phone[data-concept="c3"][data-dark="1"]{--scheme:dark;--bg:#1C1915;--surface:#26221C;--text:#F1EBE0;--muted:#B5AC9E;--miss-bg:#26221C;--miss-text:#B5AC9E;--banner-bg:#3F2E00;--banner-text:#F1EBE0;--fab-bg:#8FB0E0;--fab-text:#0F2545}
+.phone[data-concept="c3"][data-dark="1"] .search,.phone[data-concept="c3"][data-dark="1"] .badge-miss{border-color:#3A342B}
+.phone[data-concept="c4"][data-dark="1"]{--scheme:dark;--bg:#121212;--surface:#1C1C1C;--text:#F5F5F5;--muted:#B0B0B0;--search-border:2px solid #F5F5F5;--card-border:2px solid #F5F5F5;--card-shadow:none;--miss-bg:#1C1C1C;--miss-text:#F5F5F5;--banner-border:2px solid #F5F5F5;--fab-bg:#4D7CFF;--fab-shadow:none}
+.phone[data-concept="c4"][data-dark="1"] .badge-rec,.phone[data-concept="c4"][data-dark="1"] .badge-miss,.phone[data-concept="c4"][data-dark="1"] .fab{border-color:#F5F5F5}
+.phone[data-concept="c4"][data-dark="1"] .search,.phone[data-concept="c4"][data-dark="1"] .search .ms{color:#F5F5F5}
+.phone[data-concept="c5"][data-dark="1"]{--scheme:dark;--bg:#12140E;--surface:#1F2019;--text:#E2E3D8;--muted:#C5C8BA;--rec-bg:#404A33;--rec-text:#DCE7C8;--miss-bg:#292B23;--miss-text:#C5C8BA;--banner-bg:#404A33;--banner-text:#DCE7C8;--fab-bg:#354E16;--fab-text:#CDEDA3}
+.phone[data-concept="c5"][data-dark="1"] .search{background:#292B23}
+.phone[data-concept="c5"][data-dark="1"] .search .ms{color:#C5C8BA}
+.phone[data-concept="c5"][data-dark="1"] .banner .ms,.phone[data-concept="c5"][data-dark="1"] .badge-rec .ms{color:#B1D18A}
+.dark-toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--pg-muted);margin:-8px 0 16px;cursor:pointer}
+.dark-toggle input{width:18px;height:18px;margin:0;accent-color:var(--pg-accent)}
+.dark-note{font-size:13px;color:var(--pg-muted);margin:-8px 0 16px}
 
 @media (prefers-reduced-motion: no-preference){ .panel.active{animation:fade .18s ease-out} @keyframes fade{from{opacity:.4}to{opacity:1}} }
 </style>
@@ -198,6 +216,7 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
     <aside class="spec" style="--icon-font:'Material Symbols Outlined';--icon-wght:300">
       <h2>1안. 갤러리 화이트</h2>
       <p class="one">미술관의 흰 벽처럼, 화면에서 색이 있는 것은 음식 사진뿐이다.</p>
+      <label class="dark-toggle"><input type="checkbox" id="dark-c1" data-target="c1"> 다크 테마 보기</label>
       <h3>컬러 팔레트</h3>
       <div class="swatches">
         <div class="sw"><div class="chip" style="background:#1C1C1E"></div><div class="lab"><b>Primary 차콜</b><code>#1C1C1E</code></div></div>
@@ -207,7 +226,7 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
         <div class="sw"><div class="chip" style="background:#6B6B70"></div><div class="lab"><b>Text 보조</b><code>#6B6B70</code></div></div>
       </div>
       <h3>타이포그래피</h3>
-      <div class="type-sample" style="font-family:'Noto Sans KR'"><div class="t1" style="font-weight:500;letter-spacing:-.01em">오스테리아 길</div><div class="t2" style="font-weight:300">홍대 · 봉골레 파스타</div><div class="t3">Noto Sans KR 300 / 500 두 굵기만. 제목 글꼴 없음, 자간 -1%</div></div>
+      <div class="type-sample" style="font-family:'Noto Sans KR'"><div class="t1" style="font-weight:500;letter-spacing:-.01em">오스테리아 길</div><div class="t2" style="font-weight:400">홍대 · 봉골레 파스타</div><div class="t3">Noto Sans KR 400 / 500 두 굵기만. 제목 글꼴 없음, 자간 -1%</div></div>
       <h3>아이콘 / 일러스트</h3>
       <div class="icon-row"><span class="ms">search</span><span class="ms">settings</span><span class="ms">add</span><span class="ms">photo_library</span><span class="ms">star</span></div>
       <p>Material Symbols Outlined, 굵기 300의 가는 선. 일러스트 없음. 추천은 빨간 점 하나, 사진 모서리 4dp.</p>
@@ -222,6 +241,7 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
     <aside class="spec" style="--icon-font:'Material Symbols Rounded';--icon-fill:1;--icon-wght:400">
       <h2>2안. 다크룸</h2>
       <p class="one">사진 암실의 앰버 안전등 아래에서 음식 사진이 빛난다.</p>
+      <p class="dark-note">다크 전용 콘셉트라 라이트 테마가 없습니다.</p>
       <h3>컬러 팔레트</h3>
       <div class="swatches">
         <div class="sw"><div class="chip" style="background:#FFB300"></div><div class="lab"><b>Primary 앰버</b><code>#FFB300</code></div></div>
@@ -246,6 +266,7 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
     <aside class="spec" style="--icon-font:'Material Symbols Outlined';--icon-wght:400">
       <h2>3안. 밥상보</h2>
       <p class="one">조각보처럼 색 조각을 이어 붙인 격자. 카테고리마다 정해진 색이 있어 훑기만 해도 종류가 보인다.</p>
+      <label class="dark-toggle"><input type="checkbox" id="dark-c3" data-target="c3"> 다크 테마 보기</label>
       <h3>컬러 팔레트</h3>
       <div class="swatches">
         <div class="sw"><div class="chip" style="background:#2B4C7E"></div><div class="lab"><b>Primary 쪽빛</b><code>#2B4C7E</code></div></div>
@@ -259,7 +280,7 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
       <div class="type-sample" style="background:#F6F1E8;color:#2B2B2B;border-color:#E3DACB"><div class="t1" style="font-family:'Gowun Dodum'">오스테리아 길</div><div class="t2" style="font-family:'Noto Sans KR'">홍대 · 봉골레 파스타</div><div class="t3" style="color:#6E6659">제목 Gowun Dodum(둥근 고딕) / 본문 Noto Sans KR</div></div>
       <h3>아이콘 / 일러스트</h3>
       <div class="icon-row"><span class="ms">search</span><span class="ms">settings</span><span class="ms">add</span><span class="ms">photo_library</span><span class="ms">star</span></div>
-      <p>Material Symbols Outlined 400. 카테고리는 아이콘 대신 색 칩과 사진 아래 색 띠로 구분한다. 빈 화면에는 밥상보 면 일러스트 한 장.</p>
+      <p>Material Symbols Outlined 400. 카테고리는 아이콘 대신 사진 아래 4dp 색 띠와 캡션의 색 점으로 구분하고, 글자는 항상 본문색으로 쓴다(색 바탕에 흰 글자는 대비 미달). 빈 화면에는 밥상보 면 일러스트 한 장.</p>
       <h3>분위기와 무드</h3>
       <p>정갈한 집밥상. 따뜻하지만 들뜨지 않는다. 색이 많아 사진보다 '분류'가 먼저 보인다.</p>
     </aside>
@@ -271,6 +292,7 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
     <aside class="spec" style="--icon-font:'Material Symbols Rounded';--icon-wght:700">
       <h2>4안. 스티커 보드</h2>
       <p class="one">흰 보드에 두꺼운 검은 선으로 그린 카드와 노란 '추천' 스티커. 기록이 놀이처럼 느껴진다.</p>
+      <label class="dark-toggle"><input type="checkbox" id="dark-c4" data-target="c4"> 다크 테마 보기</label>
       <h3>컬러 팔레트</h3>
       <div class="swatches">
         <div class="sw"><div class="chip" style="background:#2962FF"></div><div class="lab"><b>Primary 코발트</b><code>#2962FF</code></div></div>
@@ -295,6 +317,7 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
     <aside class="spec" style="--icon-font:'Material Symbols Outlined';--icon-wght:400">
       <h2>5안. 머티리얼 유</h2>
       <p class="one">구글 기본 앱과 한 식구처럼 보이는 M3 정석. 폰 배경화면 색을 따라가는 다이내믹 컬러를 켠다.</p>
+      <label class="dark-toggle"><input type="checkbox" id="dark-c5" data-target="c5"> 다크 테마 보기</label>
       <h3>컬러 팔레트 (다이내믹 컬러를 끈 기본값)</h3>
       <div class="swatches">
         <div class="sw"><div class="chip" style="background:#4C662B"></div><div class="lab"><b>Primary 올리브</b><code>#4C662B</code></div></div>
@@ -314,7 +337,7 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
     </aside>
   </section>
 
-  <p class="foot">다섯 안 모두 같은 화면 구성을 따릅니다: 검색창과 [설정], 백업 알림 줄, 2열 사진 격자(방문일이 빈 '미입력' 기록이 맨 위), 오른쪽 아래 [+] 버튼. 콘셉트별 설명과 비교표는 docs/DESIGN.md에 있습니다.</p>
+  <p class="foot">다섯 안 모두 같은 화면 구성을 따릅니다: 검색창과 [설정], 백업 알림 줄, 2열 사진 격자(방문일이 빈 '미입력' 기록이 맨 위), 오른쪽 아래 [+] 버튼. 구현 규격, 콘셉트별 설명과 비교표는 docs/DG.md에 있습니다.</p>
 </div>
 
 <script>
@@ -326,6 +349,13 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
     var c = p.getAttribute('data-concept');
     if (c === 'c3') p.querySelectorAll('.catchip').forEach(function(el){ el.hidden = false; });
     if (c !== 'c2') p.querySelectorAll('.date').forEach(function(el){ el.remove(); });
+  });
+
+  document.querySelectorAll('.dark-toggle input').forEach(function(cb){
+    cb.addEventListener('change', function(){
+      var ph = document.querySelector('.phone[data-concept="' + cb.getAttribute('data-target') + '"]');
+      if (cb.checked) ph.setAttribute('data-dark', '1'); else ph.removeAttribute('data-dark');
+    });
   });
 
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
@@ -347,5 +377,6 @@ header p{margin:0;color:var(--pg-muted);font-size:14px}
   show(location.hash.slice(1));
 })();
 </script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
