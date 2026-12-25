@@ -83,11 +83,21 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.androidx.room3.runtime)
+    implementation(libs.androidx.sqlite.bundled)   // Room 3은 드라이버가 필수. 폰 버전과 무관하게 같은 SQLite를 쓴다
     ksp(libs.androidx.room3.compiler)
+    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.exifinterface)
     implementation(libs.coil.compose)   // 네트워크 모듈 없음(TRD.md 2장)
 
     testImplementation(libs.junit)
-    testImplementation(libs.androidx.room3.testing)
+    testImplementation(libs.kotlinx.coroutines.test)
+
+    // 폰에서 도는 시험: DB 왕복, 마이그레이션
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.room3.testing)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
 }
