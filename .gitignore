@@ -1,1 +1,28 @@
+# 동기화 스크립트 기록
 .sync.log
+
+# ---- 안드로이드 프로젝트(코드를 만들기 전에 미리 막아 둔다) ----
+# 빌드 결과물·캐시
+/build/
+/app/build/
+/.gradle/
+/.kotlin/
+/captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+# Android Studio 개인 설정
+/.idea/
+*.iml
+/local.properties
+.DS_Store
+# 서명 키와 비밀번호: 절대 GitHub에 올리지 않는다 (TRD.md 6장 규칙 1)
+*.jks
+*.keystore
+keystore.properties
+/app/release/
+# 시험 결과
+/app/.cxx/
+/*/out/
