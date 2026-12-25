@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import kr.biho.matjip.ui.home.HomeEmptyScreen
+import kr.biho.matjip.ui.MatjipNavHost
 import kr.biho.matjip.ui.theme.MatjipTheme
 
 class MainActivity : ComponentActivity() {
@@ -18,10 +18,7 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         setContent {
-            MatjipTheme {
-                // 2단계: 기록이 하나도 없는 홈(DG.md 시안 1-D)만 보여 준다. 목록·작성은 4~5단계.
-                HomeEmptyScreen(onAddPhoto = { /* 4단계에서 사진 선택 창으로 연결 */ })
-            }
+            MatjipTheme { MatjipNavHost() }
         }
     }
 }

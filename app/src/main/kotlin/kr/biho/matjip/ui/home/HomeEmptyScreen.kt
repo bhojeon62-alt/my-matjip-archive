@@ -15,6 +15,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,8 +34,11 @@ import kr.biho.matjip.ui.theme.MatjipTheme
  * [+] 버튼과 백업 알림은 두지 않는다.
  */
 @Composable
-fun HomeEmptyScreen(onAddPhoto: () -> Unit) {
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
+fun HomeEmptyScreen(onAddPhoto: () -> Unit, snackbarHost: SnackbarHostState? = null) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { snackbarHost?.let { SnackbarHost(it) } },
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()

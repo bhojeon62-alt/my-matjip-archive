@@ -1,0 +1,257 @@
+package kr.biho.matjip.ui.edit
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+import kr.biho.matjip.R
+import kr.biho.matjip.data.Category
+import kr.biho.matjip.ui.appViewModel
+import kr.biho.matjip.ui.theme.DateStyle
+import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+
+private val dateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd")
+
+/**
+ * 화면 2. 기록 작성(새 기록). 수정 모드는 5단계에서 같은 화면을 재사용한다.
+ * 위에서 아래로: 사진 200dp → 식당명 → 지역 → 메뉴 이름 → 카테고리 칩 → 추천 토글 → 방문일 → [저장](아래 고정).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EditScreen(tempPhotoPath: String, takenDate: LocalDate?, onFinished: () -> Unit) {
+    val vm = appViewModel { c, h -> EditViewModel(h, c, tempPhotoPath, takenDate) }
+    val ui by vm.state.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    val msgSaveFailed = stringResource(R.string.error_save_failed)
+
+    LaunchedEffect(Unit) {
+        vm.events.collect { e ->
+            when (e) {
+                EditEvent.Saved, EditEvent.Left -> onFinished()
+                EditEvent.SaveFailed -> snackbar.showSnackbar(msgSaveFailed)
+            }
+        }
+    }
+    BackHandler { vm.onBack() }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbar) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.edit_title_new), style = MaterialTheme.typography.titleLarge) },
+                navigationIcon = {
+                    IconButton(onClick = vm::onBack) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.edit_back))
+                    }
+                },
+            )
+        },
+        bottomBar = {
+            Box(Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Button(
+                    onClick = vm::save,
+                    enabled = !ui.saving,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                ) {
+                    if (ui.saving) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.edit_saving))
+                    } else Text(stringResource(R.string.edit_save))
+                }
+            }
+        },
+    ) { inner ->
+        EditForm(ui = ui, vm = vm, modifier = Modifier.padding(inner))
+    }
+
+    if (ui.askLeave) {
+        AlertDialog(
+            onDismissRequest = vm::stay,
+            title = { Text(stringResource(R.string.edit_leave_title)) },
+            confirmButton = { TextButton(onClick = vm::leave) { Text(stringResource(R.string.edit_leave_leave)) } },
+            dismissButton = { TextButton(onClick = vm::stay) { Text(stringResource(R.string.edit_leave_stay)) } },
+            shape = MaterialTheme.shapes.extraLarge,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EditForm(ui: EditUiState, vm: EditViewModel, modifier: Modifier = Modifier) {
+    val input = ui.input
+    var showDatePicker by remember { mutableStateOf(false) }
+
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        AsyncImage(
+            model = File(vm.tempPhotoPath),
+            contentDescription = stringResource(R.string.edit_photo_desc),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxWidth().height(200.dp),
+        )
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            FieldText(input.restaurant, vm::setRestaurant, stringResource(R.string.edit_field_restaurant), enabled = !ui.saving)
+            FieldText(input.region, vm::setRegion, stringResource(R.string.edit_field_region), placeholder = stringResource(R.string.edit_field_region_hint), enabled = !ui.saving)
+            FieldText(input.menu, vm::setMenu, stringResource(R.string.edit_field_menu), placeholder = stringResource(R.string.edit_field_menu_hint), enabled = !ui.saving, imeAction = ImeAction.Done)
+
+            Text(stringResource(R.string.edit_field_category), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Category.entries.forEach { c ->
+                    val selected = input.category == c
+                    FilterChip(
+                        selected = selected,
+                        onClick = { vm.toggleCategory(c) },
+                        enabled = !ui.saving,
+                        label = { Text(c.label) },
+                        leadingIcon = if (selected) ({ Icon(Icons.Rounded.Check, null, Modifier.size(18.dp)) }) else null,
+                        shape = MaterialTheme.shapes.small,
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
+                    )
+                }
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FilterChip(
+                    selected = input.recommended,
+                    onClick = vm::toggleRecommended,
+                    enabled = !ui.saving,
+                    label = { Text(stringResource(R.string.edit_recommend)) },
+                    leadingIcon = { Icon(if (input.recommended) Icons.Rounded.Star else Icons.Rounded.StarBorder, null, Modifier.size(18.dp)) },
+                    shape = MaterialTheme.shapes.extraLarge,
+                    modifier = Modifier.height(40.dp),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        selectedLeadingIconColor = MaterialTheme.colorScheme.primary,
+                    ),
+                )
+                Text(stringResource(R.string.edit_recommend_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
+            // 방문일: 입력칸 모양, 누르면 달력. 비었으면 앰버 안내(UC-03 예외)
+            val pickLabel = stringResource(R.string.edit_visit_date_pick)
+            OutlinedTextField(
+                value = input.visitDate?.format(dateFormat) ?: "",
+                onValueChange = {},
+                readOnly = true,
+                enabled = !ui.saving,
+                label = { Text(stringResource(R.string.edit_field_visit_date)) },
+                textStyle = DateStyle,
+                trailingIcon = {
+                    if (input.visitDate != null) {
+                        IconButton(onClick = { vm.setVisitDate(null) }) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.edit_visit_date_clear)) }
+                    } else {
+                        IconButton(onClick = { showDatePicker = true }) { Icon(Icons.Rounded.CalendarMonth, contentDescription = pickLabel) }
+                    }
+                },
+                supportingText = if (ui.visitDateMissing) ({ Text(stringResource(R.string.edit_visit_date_missing), color = MaterialTheme.colorScheme.primary) }) else null,
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary, focusedLabelColor = MaterialTheme.colorScheme.primary),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = pickLabel }.clickable(enabled = !ui.saving) { showDatePicker = true },
+            )
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+
+    if (showDatePicker) {
+        VisitDatePicker(initial = input.visitDate, onPick = { vm.setVisitDate(it); showDatePicker = false }, onCancel = { showDatePicker = false })
+    }
+}
+
+@Composable
+private fun FieldText(value: String, onChange: (String) -> Unit, label: String, placeholder: String? = null, enabled: Boolean, imeAction: ImeAction = ImeAction.Next) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        placeholder = placeholder?.let { { Text(it) } },
+        singleLine = true,
+        enabled = enabled,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = imeAction),
+        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary, focusedLabelColor = MaterialTheme.colorScheme.primary),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/** M3 달력. 시간은 고르지 않는다(UC-06). 취소하면 원래 값 그대로. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun VisitDatePicker(initial: LocalDate?, onPick: (LocalDate) -> Unit, onCancel: () -> Unit) {
+    val state = rememberDatePickerState(initialSelectedDateMillis = (initial ?: LocalDate.now()).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+    DatePickerDialog(
+        onDismissRequest = onCancel,
+        confirmButton = {
+            TextButton(onClick = {
+                state.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) } ?: onCancel()
+            }) { Text(stringResource(R.string.dialog_ok)) }
+        },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.dialog_cancel)) } },
+    ) { DatePicker(state = state, showModeToggle = false) }
+}

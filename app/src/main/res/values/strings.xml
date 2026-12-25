@@ -1,8 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">마이 맛집 아카이브</string>
-    <!-- 화면 문구는 IA.md '상황별 표시' 표의 것만 쓴다. -->
+    <!-- 화면 문구는 IA.md '상황별 표시' 표와 화면 구성 표의 것만 쓴다. -->
+
+    <!-- 홈 -->
     <string name="home_empty_title">첫 음식 사진을 올려 보세요</string>
     <string name="home_empty_body">사진에 식당과 메뉴를 붙여 두면 \'홍대 파스타\'로 바로 찾을 수 있어요</string>
     <string name="home_empty_action">사진 올리기</string>
+    <string name="home_add_record">새 기록</string>
+    <string name="home_record_count">기록 %1$d개</string>
+    <string name="error_photo_unreadable">이 사진을 열 수 없어요</string>
+    <string name="error_photo_copy_failed">사진을 불러오지 못했어요. 저장 공간을 확인해 주세요</string>
+
+    <!-- 기록 작성 -->
+    <string name="edit_title_new">새 기록</string>
+    <string name="edit_title_edit">기록 수정</string>
+    <string name="edit_back">뒤로 가기</string>
+    <string name="edit_photo_desc">고른 사진</string>
+    <string name="edit_photo_locked">사진은 바꿀 수 없어요</string>
+    <string name="edit_field_restaurant">식당명</string>
+    <string name="edit_field_region">지역</string>
+    <string name="edit_field_region_hint">예: 홍대</string>
+    <string name="edit_field_menu">메뉴 이름</string>
+    <string name="edit_field_menu_hint">예: 봉골레 파스타</string>
+    <string name="edit_field_category">카테고리</string>
+    <string name="edit_recommend">추천</string>
+    <string name="edit_recommend_help">누르면 켜지고, 다시 누르면 꺼져요</string>
+    <string name="edit_field_visit_date">방문일</string>
+    <string name="edit_visit_date_pick">방문일 고르기</string>
+    <string name="edit_visit_date_clear">방문일 지우기</string>
+    <string name="edit_visit_date_missing">방문일을 골라 주세요</string>
+    <string name="edit_save">저장</string>
+    <string name="edit_saving">저장 중</string>
+    <string name="edit_leave_title">저장하지 않고 나갈까요?</string>
+    <string name="edit_leave_stay">계속 쓰기</string>
+    <string name="edit_leave_leave">나가기</string>
+    <string name="error_save_failed">저장하지 못했어요. 저장 공간을 확인해 주세요</string>
+    <string name="dialog_ok">확인</string>
+    <string name="dialog_cancel">취소</string>
 </resources>

@@ -19,7 +19,7 @@ import java.util.UUID
  *  - photos 폴더: 줄인 사진 "기록번호.jpg". 삭제는 기록을 먼저 지운 뒤에 한다.
  * 사진첩 원본은 읽기만 하고 고치거나 지우지 않는다. 위치 정보는 읽지 않는다.
  */
-class PhotoStore(filesDir: File) {
+class PhotoStore(filesDir: File) : PhotoSaver {
     val tempDir: File = File(filesDir, "temp")
     val photosDir: File = File(filesDir, "photos")
 
@@ -36,6 +36,16 @@ class PhotoStore(filesDir: File) {
         target
     }
 
+    /** 사진으로 해석되는 파일인지(손상·사진 아닌 파일 거르기, UC-03 예외 "이 사진을 열 수 없어요"). */
+    suspend fun isDecodable(file: File): Boolean = withContext(Dispatchers.IO) {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        bounds.outWidth > 0 && bounds.outHeight > 0
+    }
+
+    /** 임시 파일 하나를 지운다(작성 취소, 저장 완료 뒤). */
+    fun deleteTemp(file: File) { runCatching { file.delete() } }
+
     /** 촬영일. 없거나 읽을 수 없으면 null(오늘 날짜로 대신하지 않는다). */
     suspend fun readTakenDate(file: File): LocalDate? = withContext(Dispatchers.IO) {
         runCatching {
@@ -50,7 +60,7 @@ class PhotoStore(filesDir: File) {
      * 임시 사진을 긴 쪽 2048, JPEG 85로 줄이고 EXIF 방향만큼 돌려 photos/기록번호.jpg 로 저장한다.
      * 줄인 파일에는 EXIF(촬영일·위치)가 남지 않는다. 실패하면 IOException을 던지고 반쯤 쓴 파일은 남기지 않는다.
      */
-    suspend fun saveResized(source: File, recordId: String): File = withContext(Dispatchers.IO) {
+    override suspend fun saveResized(source: File, recordId: String): File = withContext(Dispatchers.IO) {
         photosDir.mkdirs()
         val rotation = runCatching { ImageRules.rotationDegrees(
             ExifInterface(source).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
@@ -93,12 +103,12 @@ class PhotoStore(filesDir: File) {
         target
     }
 
-    fun fileNameFor(recordId: String): String = "$recordId.jpg"
+    override fun fileNameFor(recordId: String): String = "$recordId.jpg"
     fun photoFile(name: String): File = File(photosDir, name)
     fun exists(name: String): Boolean = photoFile(name).isFile
 
     /** 기록을 먼저 지운 뒤 부른다. 실패해도 예외를 내지 않는다(UC-18이 다음에 치운다). */
-    fun delete(name: String): Boolean = runCatching { photoFile(name).delete() }.getOrDefault(false)
+    override fun delete(name: String): Boolean = runCatching { photoFile(name).delete() }.getOrDefault(false)
 
     /** 지금 photos 폴더에 있는 파일 이름. 정리는 이 '시작 시점 목록'만 대상으로 한다(UC-18). */
     fun listPhotoFiles(): List<String> = photosDir.listFiles()?.filter { it.isFile }?.map { it.name } ?: emptyList()
