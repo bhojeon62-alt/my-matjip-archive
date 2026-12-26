@@ -3,7 +3,17 @@ package kr.biho.matjip.ui.home
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +60,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -73,8 +84,9 @@ fun HomeScreen(
     onOpenNewRecord: (tempPhoto: File, takenDate: LocalDate?) -> Unit,
     onOpenRecord: (recordId: String) -> Unit,
 ) {
-    val vm = appViewModel { c, _ -> HomeViewModel(c) }
-    val records by vm.records.collectAsStateWithLifecycle()
+    val vm = appViewModel { c, h -> HomeViewModel(c, h) }
+    val home by vm.list.collectAsStateWithLifecycle()
+    val query by vm.query.collectAsStateWithLifecycle()
     val resolver = LocalContext.current.contentResolver
     val snackbar = remember { SnackbarHostState() }
     val msgUnreadable = stringResource(R.string.error_photo_unreadable)
@@ -95,14 +107,17 @@ fun HomeScreen(
         }
     }
 
-    val list = records
+    // UC-19: 검색어가 있으면 뒤로 가기는 앱을 끄지 않고 검색어만 지운다
+    BackHandler(enabled = query.isNotEmpty()) { vm.clearQuery() }
+
+    val h = home
     when {
-        list == null -> Scaffold(containerColor = MaterialTheme.colorScheme.background) { Box(Modifier.fillMaxSize().padding(it)) }
-        list.isEmpty() -> HomeEmptyScreen(onAddPhoto = pickPhoto, snackbarHost = snackbar)
+        h == null -> Scaffold(containerColor = MaterialTheme.colorScheme.background) { Box(Modifier.fillMaxSize().padding(it)) }
+        h.all.isEmpty() -> HomeEmptyScreen(onAddPhoto = pickPhoto, snackbarHost = snackbar)
         else -> Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(snackbar) },
-            topBar = { HomeTopBar() },
+            topBar = { HomeTopBar(query = query, searching = h.searching, onQueryChange = vm::setQuery, onClear = vm::clearQuery) },
             floatingActionButton = {
                 FloatingActionButton(
                     onClick = pickPhoto,
@@ -112,22 +127,71 @@ fun HomeScreen(
                 ) { Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.home_add_record), modifier = Modifier.size(26.dp)) }
             },
         ) { inner ->
-            RecordGrid(records = list, photoFile = vm::photoFile, onClick = { onOpenRecord(it.id) }, modifier = Modifier.padding(inner))
+            Column(Modifier.padding(inner).fillMaxSize()) {
+                if (h.searching && h.shown.isNotEmpty()) {
+                    // 결과 수 줄(시안 1-B)
+                    Text(
+                        stringResource(R.string.home_result_count, h.shown.size),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+                if (h.searching && h.shown.isEmpty()) {
+                    NoResults(onClear = vm::clearQuery)
+                } else {
+                    RecordGrid(records = h.shown, photoFile = vm::photoFile, onClick = { onOpenRecord(it.id) })
+                }
+            }
         }
     }
 }
 
-/** 검색창(알약 48dp, Surface) + [설정] 48dp. 입력·검색은 6단계, 설정 화면은 7단계. */
+/** 결과 없음(시안 1-C, UC-02 예외): 빈 화면 형식 + Outlined [검색어 지우기]. */
 @Composable
-private fun HomeTopBar() {
+private fun NoResults(onClear: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 32.dp),
+        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(Icons.Outlined.SearchOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
+        Spacer(Modifier.height(16.dp))
+        Text(stringResource(R.string.home_no_results), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(24.dp))
+        OutlinedButton(onClick = onClear, modifier = Modifier.height(40.dp)) { Text(stringResource(R.string.home_search_clear)) }
+    }
+}
+
+/** 검색창(알약 48dp, Surface; 검색 중엔 테두리·돋보기 앰버, 오른쪽 ×) + [설정] 48dp(설정 화면은 7단계). */
+@Composable
+private fun HomeTopBar(query: String, searching: Boolean, onQueryChange: (String) -> Unit, onClear: () -> Unit) {
+    val accent = if (searching) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).height(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp),
+            Modifier.weight(1f).height(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer)
+                .then(if (searching) Modifier.border(1.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier)
+                .padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(Icons.Outlined.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
-            Text(stringResource(R.string.home_search_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Outlined.Search, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                modifier = Modifier.weight(1f),
+                decorationBox = { inner ->
+                    if (query.isEmpty()) Text(stringResource(R.string.home_search_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    inner()
+                },
+            )
+            if (query.isNotEmpty()) {
+                IconButton(onClick = onClear, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.home_search_clear), tint = accent, modifier = Modifier.size(24.dp))
+                }
+            }
         }
         IconButton(onClick = { /* 7단계: 설정 화면 */ }, modifier = Modifier.size(48.dp)) {
             Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.home_settings), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -140,6 +204,7 @@ private fun HomeTopBar() {
 private fun RecordGrid(records: List<Record>, photoFile: (Record) -> File, onClick: (Record) -> Unit, modifier: Modifier = Modifier) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
+        state = rememberLazyGridState(),
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 96.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),

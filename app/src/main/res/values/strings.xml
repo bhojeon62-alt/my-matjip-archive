@@ -41,6 +41,9 @@
     <!-- 홈 목록 -->
     <string name="home_search_hint">예: 홍대 파스타</string>
     <string name="home_settings">설정</string>
+    <string name="home_search_clear">검색어 지우기</string>
+    <string name="home_result_count">%1$d개 · 추천한 곳이 먼저</string>
+    <string name="home_no_results">맞는 기록이 없어요. 단어를 줄여 보세요</string>
     <string name="home_record_photo">기록 사진</string>
     <string name="badge_recommended">추천</string>
     <string name="badge_incomplete">미입력</string>
