@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import kr.biho.matjip.AppContainer
 import kr.biho.matjip.data.Record
 import kr.biho.matjip.data.RecordOrder
+import kr.biho.matjip.data.backup.BackupReminder
 import kr.biho.matjip.data.search.RecordSearch
 import java.io.File
 import java.time.LocalDate
@@ -34,7 +35,10 @@ data class HomeList(
     val all: List<Record>,          // 전체 기록(평소 순서)
     val shown: List<Record>,        // 검색 중이면 결과, 아니면 all
     val searching: Boolean,
-)
+    val newSinceBackup: Int,      // 마지막 백업 뒤 만든 기록 수(UC-17)
+) {
+    val remindBackup: Boolean get() = newSinceBackup >= BackupReminder.THRESHOLD
+}
 
 class HomeViewModel(private val container: AppContainer, private val handle: SavedStateHandle) : ViewModel() {
     /** 검색어. 상세를 봤다 돌아오거나 회전해도 남는다(UC-02 5단계). */
@@ -43,9 +47,12 @@ class HomeViewModel(private val container: AppContainer, private val handle: Sav
     private val all = container.recordDao.observeAll().map { rows -> RecordOrder.home(rows.map { it.toRecord() }) }
 
     /** 글자가 바뀔 때마다 다시 계산한다. conflate로 빠르게 칠 때는 마지막 입력만 그린다(UC-02 예외). */
-    val list: StateFlow<HomeList?> = combine(all, query) { records, q ->
+    val list: StateFlow<HomeList?> = combine(all, query, container.settings.lastBackupAt) { records, q, lastBackup ->
         val searching = RecordSearch.isSearching(q)
-        HomeList(all = records, shown = if (searching) RecordSearch.search(records, q) else records, searching = searching)
+        HomeList(
+            all = records, shown = if (searching) RecordSearch.search(records, q) else records, searching = searching,
+            newSinceBackup = BackupReminder.newSinceBackup(records, lastBackup),
+        )
     }.conflate().flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

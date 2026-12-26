@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- 인터넷 권한을 넣지 않는다(TRD.md 1장). -->
+    <!-- 백업을 화면 밖에서도 끝까지 돌리기 위한 포그라운드 서비스(TRD.md 4장 '백업 내보내기', 종류 dataSync) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- 진행률 알림(Android 13 이상). 거부해도 백업은 진행된다(UC-15 예외). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".MatjipApplication"
@@ -23,6 +28,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".data.backup.BackupService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
     </application>
 
 </manifest>

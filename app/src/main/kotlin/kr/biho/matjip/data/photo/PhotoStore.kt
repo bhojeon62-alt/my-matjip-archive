@@ -43,6 +43,13 @@ class PhotoStore(filesDir: File) : PhotoSaver {
         bounds.outWidth > 0 && bounds.outHeight > 0
     }
 
+    /** isDecodable의 블로킹 판. 이미 IO 스레드인 곳(백업 서비스)에서 쓴다. */
+    fun isDecodableBlocking(file: File): Boolean {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        return bounds.outWidth > 0 && bounds.outHeight > 0
+    }
+
     /** 임시 파일 하나를 지운다(작성 취소, 저장 완료 뒤). */
     fun deleteTemp(file: File) { runCatching { file.delete() } }
 

@@ -1,6 +1,7 @@
 package kr.biho.matjip
 
 import android.content.Context
+import kr.biho.matjip.data.backup.BackupProgress
 import kr.biho.matjip.data.db.AppDatabase
 import kr.biho.matjip.data.db.RecordDao
 import kr.biho.matjip.data.photo.PhotoStore
@@ -13,4 +14,5 @@ class AppContainer(context: Context) {
     val recordDao: RecordDao get() = database.recordDao()
     val photoStore: PhotoStore by lazy { PhotoStore(appContext.filesDir) }
     val settings: SettingsStore by lazy { SettingsStore(appContext) }
+    val backupProgress: BackupProgress by lazy { BackupProgress() }
 }

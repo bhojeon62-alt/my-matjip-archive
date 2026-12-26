@@ -11,6 +11,7 @@ import kr.biho.matjip.ui.detail.DetailScreen
 import kr.biho.matjip.ui.edit.EditMode
 import kr.biho.matjip.ui.edit.EditScreen
 import kr.biho.matjip.ui.home.HomeScreen
+import kr.biho.matjip.ui.settings.SettingsScreen
 import java.time.LocalDate
 
 object Routes {
@@ -18,6 +19,7 @@ object Routes {
     const val EDIT_NEW = "edit/new?photo={photo}&date={date}"
     const val EDIT_EXISTING = "edit/{id}"
     const val DETAIL = "detail/{id}"
+    const val SETTINGS = "settings"
     fun editNew(tempPhotoPath: String, takenDate: LocalDate?) =
         "edit/new?photo=${Uri.encode(tempPhotoPath)}&date=${takenDate?.toString() ?: ""}"
     fun editExisting(id: String) = "edit/${Uri.encode(id)}"
@@ -33,8 +35,10 @@ fun MatjipNavHost() {
             HomeScreen(
                 onOpenNewRecord = { temp, date -> nav.navigate(Routes.editNew(temp.path, date)) },
                 onOpenRecord = { id -> nav.navigate(Routes.detail(id)) },
+                onOpenSettings = { nav.navigate(Routes.SETTINGS) },
             )
         }
+        composable(Routes.SETTINGS) { SettingsScreen(onBack = { nav.popBackStack() }) }
         composable(
             Routes.EDIT_NEW,
             arguments = listOf(

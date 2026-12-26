@@ -8,7 +8,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.graphics.SolidColor
@@ -83,6 +85,7 @@ import java.time.LocalDate
 fun HomeScreen(
     onOpenNewRecord: (tempPhoto: File, takenDate: LocalDate?) -> Unit,
     onOpenRecord: (recordId: String) -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val vm = appViewModel { c, h -> HomeViewModel(c, h) }
     val home by vm.list.collectAsStateWithLifecycle()
@@ -117,7 +120,7 @@ fun HomeScreen(
         else -> Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(snackbar) },
-            topBar = { HomeTopBar(query = query, searching = h.searching, onQueryChange = vm::setQuery, onClear = vm::clearQuery) },
+            topBar = { HomeTopBar(query = query, searching = h.searching, onQueryChange = vm::setQuery, onClear = vm::clearQuery, onSettings = onOpenSettings) },
             floatingActionButton = {
                 FloatingActionButton(
                     onClick = pickPhoto,
@@ -128,6 +131,7 @@ fun HomeScreen(
             },
         ) { inner ->
             Column(Modifier.padding(inner).fillMaxSize()) {
+                if (h.remindBackup && !h.searching) BackupBanner(count = h.newSinceBackup, onClick = onOpenSettings)
                 if (h.searching && h.shown.isNotEmpty()) {
                     // 결과 수 줄(시안 1-B)
                     Text(
@@ -143,6 +147,23 @@ fun HomeScreen(
                 }
             }
         }
+    }
+}
+
+/** 백업 알림 줄(UC-17, 시안 1-A): 44dp 이상, 12dp 모서리, Surface. 닫기 버튼은 없다. 누르면 설정. */
+@Composable
+private fun BackupBanner(count: Int, onClick: () -> Unit) {
+    Row(
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).fillMaxWidth().heightIn(min = 44.dp)
+            .clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(Icons.Outlined.Backup, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+        Text(
+            stringResource(R.string.home_backup_banner) + stringResource(R.string.caption_sep) + stringResource(R.string.home_backup_banner_count, count),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f),
+        )
+        Text(stringResource(R.string.home_backup_banner_action), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -163,7 +184,7 @@ private fun NoResults(onClear: () -> Unit) {
 
 /** 검색창(알약 48dp, Surface; 검색 중엔 테두리·돋보기 앰버, 오른쪽 ×) + [설정] 48dp(설정 화면은 7단계). */
 @Composable
-private fun HomeTopBar(query: String, searching: Boolean, onQueryChange: (String) -> Unit, onClear: () -> Unit) {
+private fun HomeTopBar(query: String, searching: Boolean, onQueryChange: (String) -> Unit, onClear: () -> Unit, onSettings: () -> Unit) {
     val accent = if (searching) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
@@ -193,7 +214,7 @@ private fun HomeTopBar(query: String, searching: Boolean, onQueryChange: (String
                 }
             }
         }
-        IconButton(onClick = { /* 7단계: 설정 화면 */ }, modifier = Modifier.size(48.dp)) {
+        IconButton(onClick = onSettings, modifier = Modifier.size(48.dp)) {
             Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.home_settings), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

@@ -69,4 +69,35 @@
     <string name="detail_delete_confirm">삭제</string>
     <string name="error_delete_failed">삭제하지 못했어요</string>
     <string name="dialog_cancel">취소</string>
+
+    <!-- 홈 백업 알림 줄(UC-17) -->
+    <string name="home_backup_banner">백업할 때가 됐어요</string>
+    <string name="home_backup_banner_count">새 기록 %1$d개</string>
+    <string name="home_backup_banner_action">설정</string>
+
+    <!-- 설정(IA.md 화면 4) -->
+    <string name="settings_title">설정</string>
+    <string name="settings_back">뒤로 가기</string>
+    <string name="settings_last_backup">마지막 백업</string>
+    <string name="settings_never_backed_up">아직 백업하지 않았어요</string>
+    <string name="settings_export">백업 파일 내보내기</string>
+    <string name="settings_export_sub">기록 %1$d개와 사진을 파일 하나로</string>
+    <string name="settings_import">백업 파일 불러오기</string>
+    <string name="settings_import_sub">없는 기록만 더해요</string>
+    <string name="settings_export_progress">기록 %1$d개 중 %2$d개 백업 중</string>
+    <string name="settings_import_progress">기록 %1$d개 중 %2$d개 되살리는 중</string>
+    <string name="settings_hint_offsite">폰을 잃어버릴 때를 대비해 백업 파일은 구글 드라이브처럼 폰 밖에도 두세요.</string>
+    <string name="settings_hint_background">화면을 나가거나 꺼도 끝까지 진행돼요.</string>
+    <string name="settings_export_done">기록 %1$d개를 백업했어요</string>
+    <string name="settings_export_done_missing">사진이 없는 기록 %1$d개는 사진 없이 넣었어요</string>
+    <string name="settings_export_empty">백업할 기록이 없어요</string>
+    <string name="settings_export_failed">백업하지 못했어요. 저장 공간을 확인해 주세요</string>
+    <string name="settings_import_done">기록 %1$d개를 되살렸어요. 이미 있던 %2$d개는 건너뛰었어요</string>
+    <string name="settings_import_not_backup">이 앱의 백업 파일이 아니에요. 기존 기록은 그대로예요</string>
+    <string name="settings_import_newer">앱을 업데이트한 뒤 불러와 주세요. 기존 기록은 그대로예요</string>
+    <string name="settings_import_broken_photo">사진 파일에 문제가 있어요: %1$s. 기존 기록은 그대로예요</string>
+
+    <!-- 알림 -->
+    <string name="notif_channel_backup">백업 진행</string>
+    <string name="notif_backup_title">마이 맛집 아카이브 백업</string>
 </resources>
