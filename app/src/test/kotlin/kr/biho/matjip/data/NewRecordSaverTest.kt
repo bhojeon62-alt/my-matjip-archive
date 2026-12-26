@@ -22,6 +22,7 @@ class NewRecordSaverTest {
         override fun observeAll(): Flow<List<RecordEntity>> = flowOf(rows)
         override suspend fun getAll() = rows.toList()
         override suspend fun getById(id: String) = rows.firstOrNull { it.id == id }
+        override fun observeById(id: String): Flow<RecordEntity?> = flowOf(rows.firstOrNull { it.id == id })
         override suspend fun insert(entity: RecordEntity) { if (failInsert) throw IOException("disk full"); rows += entity }
         override suspend fun update(entity: RecordEntity) {}
         override suspend fun deleteById(id: String) = if (rows.removeIf { it.id == id }) 1 else 0

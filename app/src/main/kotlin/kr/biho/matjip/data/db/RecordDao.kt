@@ -19,6 +19,10 @@ interface RecordDao {
     @Query("SELECT * FROM records WHERE id = :id")
     suspend fun getById(id: String): RecordEntity?
 
+    /** 상세 화면용. 기록이 지워지면 null이 흘러온다(UC-10 예외: 홈으로). */
+    @Query("SELECT * FROM records WHERE id = :id")
+    fun observeById(id: String): Flow<RecordEntity?>
+
     /** 같은 기록 번호가 이미 있으면 실패한다(백업 불러오기는 '없는 기록만 더한다'를 따로 처리). */
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(entity: RecordEntity)

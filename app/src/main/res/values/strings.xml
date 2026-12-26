@@ -37,5 +37,33 @@
     <string name="edit_leave_leave">나가기</string>
     <string name="error_save_failed">저장하지 못했어요. 저장 공간을 확인해 주세요</string>
     <string name="dialog_ok">확인</string>
+
+    <!-- 홈 목록 -->
+    <string name="home_search_hint">예: 홍대 파스타</string>
+    <string name="home_settings">설정</string>
+    <string name="home_record_photo">기록 사진</string>
+    <string name="badge_recommended">추천</string>
+    <string name="badge_incomplete">미입력</string>
+    <string name="missing_restaurant">식당명 미입력</string>
+    <string name="missing_region">지역 미입력</string>
+    <string name="missing_menu">메뉴 미입력</string>
+    <string name="missing_visit_date">방문일 미입력</string>
+    <string name="missing">미입력</string>
+    <string name="caption_sep"> · </string>
+
+    <!-- 기록 상세 -->
+    <string name="detail_back">뒤로 가기</string>
+    <string name="detail_photo_missing">사진 파일이 없어요</string>
+    <string name="detail_label_menu">메뉴</string>
+    <string name="detail_label_category">카테고리</string>
+    <string name="detail_label_visit_date">방문일</string>
+    <string name="detail_recommend_on">추천함</string>
+    <string name="detail_recommend_off">추천</string>
+    <string name="detail_edit">수정</string>
+    <string name="detail_delete">삭제</string>
+    <string name="detail_delete_title">이 기록을 삭제할까요?</string>
+    <string name="detail_delete_body">되돌릴 수 없어요. 사진첩의 원본 사진은 그대로 남아요.</string>
+    <string name="detail_delete_confirm">삭제</string>
+    <string name="error_delete_failed">삭제하지 못했어요</string>
     <string name="dialog_cancel">취소</string>
 </resources>

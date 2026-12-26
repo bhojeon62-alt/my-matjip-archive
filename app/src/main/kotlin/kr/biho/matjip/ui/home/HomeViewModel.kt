@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kr.biho.matjip.AppContainer
+import kr.biho.matjip.data.Record
+import kr.biho.matjip.data.RecordOrder
 import java.io.File
 import java.time.LocalDate
 
@@ -22,9 +24,12 @@ sealed interface HomeEvent {
 }
 
 class HomeViewModel(private val container: AppContainer) : ViewModel() {
-    /** 4단계 임시: 기록 수만 본다. 격자 목록은 5단계. */
-    val recordCount: StateFlow<Int?> = container.recordDao.observeAll().map { it.size }
+    /** 홈 목록(UC-01). null은 아직 읽는 중. 검색은 6단계에서 여기에 끼운다. */
+    val records: StateFlow<List<Record>?> = container.recordDao.observeAll()
+        .map { rows -> RecordOrder.home(rows.map { it.toRecord() }) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun photoFile(record: Record): File = container.photoStore.photoFile(record.photoFile)
 
     private val _events = Channel<HomeEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()

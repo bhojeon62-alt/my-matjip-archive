@@ -62,18 +62,21 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
+import kr.biho.matjip.ui.common.PhotoPlaceholder
+import kr.biho.matjip.ui.common.toShortText
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import kr.biho.matjip.R
 import kr.biho.matjip.data.Category
 import kr.biho.matjip.ui.appViewModel
 import kr.biho.matjip.ui.theme.DateStyle
-import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-
-private val dateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd")
 
 /**
  * 화면 2. 기록 작성(새 기록). 수정 모드는 5단계에서 같은 화면을 재사용한다.
@@ -81,8 +84,8 @@ private val dateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy.MM
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditScreen(tempPhotoPath: String, takenDate: LocalDate?, onFinished: () -> Unit) {
-    val vm = appViewModel { c, h -> EditViewModel(h, c, tempPhotoPath, takenDate) }
+fun EditScreen(mode: EditMode, onFinished: () -> Unit) {
+    val vm = appViewModel { c, h -> EditViewModel(h, c, mode) }
     val ui by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val msgSaveFailed = stringResource(R.string.error_save_failed)
@@ -102,7 +105,7 @@ fun EditScreen(tempPhotoPath: String, takenDate: LocalDate?, onFinished: () -> U
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.edit_title_new), style = MaterialTheme.typography.titleLarge) },
+                title = { Text(stringResource(if (vm.isEditing) R.string.edit_title_edit else R.string.edit_title_new), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = vm::onBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.edit_back))
@@ -114,7 +117,7 @@ fun EditScreen(tempPhotoPath: String, takenDate: LocalDate?, onFinished: () -> U
             Box(Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Button(
                     onClick = vm::save,
-                    enabled = !ui.saving,
+                    enabled = !ui.saving && ui.loaded,
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                 ) {
                     if (ui.saving) {
@@ -147,12 +150,27 @@ private fun EditForm(ui: EditUiState, vm: EditViewModel, modifier: Modifier = Mo
     var showDatePicker by remember { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        AsyncImage(
-            model = File(vm.tempPhotoPath),
-            contentDescription = stringResource(R.string.edit_photo_desc),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth().height(200.dp),
-        )
+        Box(Modifier.fillMaxWidth().height(200.dp)) {
+            SubcomposeAsyncImage(
+                model = ui.photo,
+                contentDescription = stringResource(R.string.edit_photo_desc),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+                error = { PhotoPlaceholder() },
+            )
+            if (vm.isEditing) {
+                // 수정 중에는 사진을 바꿀 수 없다(UC-11 2단계): 오른쪽 아래 자물쇠 배지
+                Row(
+                    Modifier.align(Alignment.BottomEnd).padding(8.dp).height(24.dp).clip(CircleShape)
+                        .background(Color(0xFF0E0E10).copy(alpha = 0.6f)).padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurface)
+                    Text(stringResource(R.string.edit_photo_locked), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+        }
         Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FieldText(input.restaurant, vm::setRestaurant, stringResource(R.string.edit_field_restaurant), enabled = !ui.saving)
             FieldText(input.region, vm::setRegion, stringResource(R.string.edit_field_region), placeholder = stringResource(R.string.edit_field_region_hint), enabled = !ui.saving)
@@ -199,7 +217,7 @@ private fun EditForm(ui: EditUiState, vm: EditViewModel, modifier: Modifier = Mo
             // 방문일: 입력칸 모양, 누르면 달력. 비었으면 앰버 안내(UC-03 예외)
             val pickLabel = stringResource(R.string.edit_visit_date_pick)
             OutlinedTextField(
-                value = input.visitDate?.format(dateFormat) ?: "",
+                value = input.visitDate?.toShortText() ?: "",
                 onValueChange = {},
                 readOnly = true,
                 enabled = !ui.saving,
