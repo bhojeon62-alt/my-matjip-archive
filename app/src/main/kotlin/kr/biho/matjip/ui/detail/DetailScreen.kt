@@ -175,11 +175,11 @@ private fun RecommendButton(rec: Record, busy: Boolean, onClick: () -> Unit) {
     val label = stringResource(if (rec.recommended) R.string.detail_recommend_on else R.string.detail_recommend_off)
     val icon = if (rec.recommended) Icons.Rounded.Star else Icons.Rounded.StarBorder
     if (rec.recommended) {
-        FilledTonalButton(onClick = onClick, enabled = !busy, modifier = Modifier.height(40.dp)) {
+        FilledTonalButton(onClick = onClick, enabled = !busy, modifier = Modifier.heightIn(min = 40.dp)) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(label)
         }
     } else {
-        OutlinedButton(onClick = onClick, enabled = !busy, modifier = Modifier.height(40.dp)) {
+        OutlinedButton(onClick = onClick, enabled = !busy, modifier = Modifier.heightIn(min = 40.dp)) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(label)
         }
     }

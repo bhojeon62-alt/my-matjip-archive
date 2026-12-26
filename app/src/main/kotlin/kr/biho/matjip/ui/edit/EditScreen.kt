@@ -39,6 +39,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -118,7 +125,7 @@ fun EditScreen(mode: EditMode, onFinished: () -> Unit) {
                 Button(
                     onClick = vm::save,
                     enabled = !ui.saving && ui.loaded,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     if (ui.saving) {
                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
@@ -172,8 +179,21 @@ private fun EditForm(ui: EditUiState, vm: EditViewModel, modifier: Modifier = Mo
             }
         }
         Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            FieldText(input.restaurant, vm::setRestaurant, stringResource(R.string.edit_field_restaurant), enabled = !ui.saving)
-            FieldText(input.region, vm::setRegion, stringResource(R.string.edit_field_region), placeholder = stringResource(R.string.edit_field_region_hint), enabled = !ui.saving)
+            Column {
+                FieldText(input.restaurant, vm::setRestaurant, stringResource(R.string.edit_field_restaurant), enabled = !ui.saving,
+                    onFocus = { vm.setFocus(if (it) EditViewModel.Field.RESTAURANT else null) })
+                // 전에 쓴 식당(UC-04 2단계): 최근 순 최대 10개, '식당명 · 지역'
+                SuggestionList(
+                    items = ui.restaurantSuggestions,
+                    label = { it.restaurant }, sub = { it.region },
+                    onPick = vm::pickRestaurant,
+                )
+            }
+            Column {
+                FieldText(input.region, vm::setRegion, stringResource(R.string.edit_field_region), placeholder = stringResource(R.string.edit_field_region_hint), enabled = !ui.saving,
+                    onFocus = { vm.setFocus(if (it) EditViewModel.Field.REGION else null) })
+                SuggestionList(items = ui.regionSuggestions, label = { it }, sub = { null }, onPick = vm::pickRegion)
+            }
             FieldText(input.menu, vm::setMenu, stringResource(R.string.edit_field_menu), placeholder = stringResource(R.string.edit_field_menu_hint), enabled = !ui.saving, imeAction = ImeAction.Done)
 
             Text(stringResource(R.string.edit_field_category), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -204,7 +224,7 @@ private fun EditForm(ui: EditUiState, vm: EditViewModel, modifier: Modifier = Mo
                     label = { Text(stringResource(R.string.edit_recommend)) },
                     leadingIcon = { Icon(if (input.recommended) Icons.Rounded.Star else Icons.Rounded.StarBorder, null, Modifier.size(18.dp)) },
                     shape = MaterialTheme.shapes.extraLarge,
-                    modifier = Modifier.height(40.dp),
+                    modifier = Modifier.heightIn(min = 40.dp),
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -243,8 +263,35 @@ private fun EditForm(ui: EditUiState, vm: EditViewModel, modifier: Modifier = Mo
     }
 }
 
+/** 드롭다운(DG.md 14항): Surface High, 4dp 모서리, 그림자 8dp, 항목 48dp, 시계 아이콘 20dp + 이름 + ' · 지역'(보조색). */
 @Composable
-private fun FieldText(value: String, onChange: (String) -> Unit, label: String, placeholder: String? = null, enabled: Boolean, imeAction: ImeAction = ImeAction.Next) {
+private fun <T> SuggestionList(items: List<T>, label: (T) -> String, sub: (T) -> String?, onPick: (T) -> Unit) {
+    if (items.isEmpty()) return
+    Surface(
+        shape = MaterialTheme.shapes.extraSmall,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = 8.dp,
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+    ) {
+        Column {
+            items.forEach { item ->
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onPick(item) }.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(Icons.Outlined.History, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                    Text(buildAnnotatedString {
+                        append(label(item))
+                        sub(item)?.let { withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)) { append(" · $it") } }
+                    }, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FieldText(value: String, onChange: (String) -> Unit, label: String, placeholder: String? = null, enabled: Boolean, imeAction: ImeAction = ImeAction.Next, onFocus: ((Boolean) -> Unit)? = null) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
@@ -254,7 +301,7 @@ private fun FieldText(value: String, onChange: (String) -> Unit, label: String, 
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = imeAction),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary, focusedLabelColor = MaterialTheme.colorScheme.primary),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().then(if (onFocus != null) Modifier.onFocusChanged { onFocus(it.isFocused) } else Modifier),
     )
 }
 

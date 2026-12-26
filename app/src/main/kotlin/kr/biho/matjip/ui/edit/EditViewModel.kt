@@ -17,6 +17,8 @@ import kr.biho.matjip.data.Record
 import kr.biho.matjip.data.RecordEditor
 import kr.biho.matjip.data.RecordInput
 import kr.biho.matjip.data.SaveResult
+import kr.biho.matjip.data.RestaurantSuggestion
+import kr.biho.matjip.data.Suggestions
 import kr.biho.matjip.data.db.RecordEntity
 import java.io.File
 import java.time.Instant
@@ -35,6 +37,8 @@ data class EditUiState(
     val loaded: Boolean = false,
     val saving: Boolean = false,
     val askLeave: Boolean = false,
+    val restaurantSuggestions: List<RestaurantSuggestion> = emptyList(),   // 식당명 칸에 포커스가 있을 때만 채운다
+    val regionSuggestions: List<String> = emptyList(),
 ) {
     /** 방문일이 비었을 때 "방문일을 골라 주세요"(UC-03 예외). */
     val visitDateMissing: Boolean get() = input.visitDate == null
@@ -65,7 +69,16 @@ class EditViewModel(
 
     private val saver by lazy { NewRecordSaver(container.recordDao, container.photoStore) }
 
+    /** 전에 쓴 식당·지역의 출처. 화면을 열 때 한 번 읽는다(TRD.md 4장: 따로 저장하지 않는다). */
+    private var allRecords: List<Record> = emptyList()
+    private var focus: Field? = null
+    enum class Field { RESTAURANT, REGION }
+
     init {
+        viewModelScope.launch {
+            allRecords = runCatching { container.recordDao.getAll().map { it.toRecord() } }.getOrDefault(emptyList())
+            refreshSuggestions()
+        }
         when (mode) {
             is EditMode.New -> {
                 initial = RecordInput(visitDate = mode.takenDate)
@@ -86,6 +99,21 @@ class EditViewModel(
 
     fun setRestaurant(v: String) = edit { copy(restaurant = v) }
     fun setRegion(v: String) = edit { copy(region = v) }
+
+    /** 어느 칸에 포커스가 있는지(UC-04 1·7단계). 목록은 그 칸 아래에만 보인다. */
+    fun setFocus(field: Field?) { focus = field; refreshSuggestions() }
+    fun pickRestaurant(s: RestaurantSuggestion) { edit { Suggestions.applyRestaurant(this, s) }; setFocus(null) }
+    fun pickRegion(region: String) { edit { copy(region = region) }; setFocus(null) }
+
+    private fun refreshSuggestions() {
+        val i = _state.value.input
+        _state.update {
+            it.copy(
+                restaurantSuggestions = if (focus == Field.RESTAURANT) Suggestions.restaurants(allRecords, i.restaurant) else emptyList(),
+                regionSuggestions = if (focus == Field.REGION) Suggestions.regions(allRecords, i.region) else emptyList(),
+            )
+        }
+    }
     fun setMenu(v: String) = edit { copy(menu = v) }
     /** 고른 것을 한 번 더 누르면 풀린다(UC-05). */
     fun toggleCategory(c: Category) = edit { copy(category = if (category == c) null else c) }
@@ -133,6 +161,7 @@ class EditViewModel(
     private fun edit(f: RecordInput.() -> RecordInput) {
         _state.update { it.copy(input = it.input.f()) }
         persist(_state.value.input)
+        refreshSuggestions()
     }
 
     // ---- SavedStateHandle ----

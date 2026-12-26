@@ -64,6 +64,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
@@ -178,7 +181,7 @@ private fun NoResults(onClear: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.home_no_results), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
-        OutlinedButton(onClick = onClear, modifier = Modifier.height(40.dp)) { Text(stringResource(R.string.home_search_clear)) }
+        OutlinedButton(onClick = onClear, modifier = Modifier.heightIn(min = 40.dp)) { Text(stringResource(R.string.home_search_clear)) }
     }
 }
 
@@ -188,7 +191,7 @@ private fun HomeTopBar(query: String, searching: Boolean, onQueryChange: (String
     val accent = if (searching) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).height(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer)
+            Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer)
                 .then(if (searching) Modifier.border(1.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier)
                 .padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -223,8 +226,11 @@ private fun HomeTopBar(query: String, searching: Boolean, onQueryChange: (String
 /** 2열 격자. 보이는 칸만 그리고 사진도 보이는 만큼만 읽는다(UC-01 예외 3). */
 @Composable
 private fun RecordGrid(records: List<Record>, photoFile: (Record) -> File, onClick: (Record) -> Unit, modifier: Modifier = Modifier) {
+    // 세로 2열, 가로 3열(DG.md)
+    val size = LocalWindowInfo.current.containerSize
+    val columns = if (size.width > size.height) 3 else 2
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = GridCells.Fixed(columns),
         state = rememberLazyGridState(),
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 96.dp),
@@ -238,12 +244,21 @@ private fun RecordGrid(records: List<Record>, photoFile: (Record) -> File, onCli
 /** 격자 칸(DG.md 3항·5항): 1:1 사진, 12dp 모서리, 아래 55% 그라데이션 위 캡션, 배지 2종. */
 @Composable
 private fun RecordCard(r: Record, file: File, onClick: () -> Unit) {
+    // TalkBack(DG.md 6항): 칸 하나를 "식당명, 지역, 메뉴, 추천, 미입력"으로 한 번에 읽는다
+    val missing = stringResource(R.string.missing)
+    val a11y = listOfNotNull(
+        r.restaurant ?: stringResource(R.string.missing_restaurant), r.region ?: stringResource(R.string.missing_region), r.menu ?: stringResource(R.string.missing_menu),
+        r.visitDate?.toShortText() ?: stringResource(R.string.missing_visit_date),
+        if (r.recommended) stringResource(R.string.badge_recommended) else null,
+        if (r.isIncomplete) missing else null,
+    ).joinToString(", ")
     Box(
-        Modifier.aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(Color.Black).clickable(onClick = onClick),
+        Modifier.aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(Color.Black).clickable(onClick = onClick)
+            .semantics(mergeDescendants = true) { contentDescription = a11y },
     ) {
         SubcomposeAsyncImage(
             model = file,
-            contentDescription = stringResource(R.string.home_record_photo),
+            contentDescription = null,   // 칸 전체가 하나의 이름을 가진다
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
             error = { PhotoPlaceholder() },
