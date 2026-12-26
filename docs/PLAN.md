@@ -186,6 +186,8 @@
 - [ ] **앱을 지웠다 다시 설치한 뒤** 백업 파일을 불러오면 사진과 기록이 모두 돌아온다. (지우기 전 반드시 백업 파일을 폰 밖에도 복사)
 - [ ] 불러오기 뒤 백업 알림이 바로 뜨지 않는다.
 
+**2026-12-26 진행 기록.** PC 쪽은 끝났다(빌드 성공, 자동 시험 57개 통과). 완료 조건 첫 줄(자동 시험 5종: 왕복 동일, 손상 zip 거부, 새 버전 manifest 거부, 임시 폴더 밖 경로 거부, 사진 없는 기록 복원)은 `BackupRoundTripTest`로 통과. 나머지 4개는 폰에서 확인한다. 만든 것: `data/backup/` — 형식(`BackupFormat`, manifest·records JSON은 kotlinx.serialization), 쓰기·검증(`BackupWriter`), 풀기·검사(`BackupReader`, 경로 탈출 거부, JPEG 머리말 검사 + 폰에서는 해석 검사까지), 병합(`BackupImporter`, 기존 기록 불변, 반쪽 없음, 저장 공간 부족 시 그때까지 더한 것 유지), 알림 규칙(`BackupReminder`), 상태(`BackupProgress`), 포그라운드 서비스(`BackupService`, dataSync, 알림 권한 없어도 진행, 실패 시 만들다 만 파일 삭제, 새 폰이면 마지막 백업 시각을 백업 파일 시각으로). 설정 화면(`ui/settings/`, 시안 4-A~4-D)과 홈 백업 알림 줄(20개 이상, 검색 중엔 숨김). 매니페스트에 FOREGROUND_SERVICE(_DATA_SYNC)·POST_NOTIFICATIONS와 서비스 등록. IA.md 화면 4 표에 두 문구를 더했다: 불러오는 중 "기록 N개 중 M개 되살리는 중", 사진이 깨진 백업 "사진 파일에 문제가 있어요: 파일명. 기존 기록은 그대로예요".
+
 **에이전트에게 줄 지시**
 
 > PLAN.md 7단계. UC-14~17과 TRD.md 4장 '백업' 항목 전부, DG.md 15항 4-A~4-D를 구현하라. 불러오기는 검증을 모두 통과한 뒤에만 기록을 더하고, 기존 기록은 어떤 경우에도 바꾸지 마라. 자동 시험 목록은 PLAN.md 7단계 완료 조건의 첫 줄이다.

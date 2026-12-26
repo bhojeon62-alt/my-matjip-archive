@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -119,8 +118,8 @@ fun SettingsScreen(onBack: () -> Unit) {
     val startExport = { exportLauncher.launch(BackupFormat.fileName(LocalDate.now())) }
     // 알림 권한(Android 13+): 거부해도 백업은 진행한다(UC-15 예외)
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { startExport() }
-    val onExport = {
-        if (count == 0) scope.launch { snackbar.showSnackbar(msgEmpty) }
+    val onExport: () -> Unit = {
+        if (count == 0) { scope.launch { snackbar.showSnackbar(msgEmpty) } }
         else if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         else startExport()
     }
