@@ -55,6 +55,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -274,7 +276,9 @@ private fun <T> SuggestionList(items: List<T>, label: (T) -> String, sub: (T) ->
     if (items.isEmpty()) return
     // 키보드가 열리면 남는 화면이 좁아 목록이 [저장] 아래로 숨는다(폰에서 확인). 목록이 생기거나 바뀔 때 화면 안으로 끌어올린다
     val bringIntoView = remember { BringIntoViewRequester() }
-    LaunchedEffect(items) { bringIntoView.bringIntoView() }
+    // 바로 위의 입력칸(56dp + 간격)까지 포함한 아주 긴 사각형을 요청하면 입력칸 위쪽이 화면 맨 위에 오도록 스크롤된다
+    val fieldPx = with(LocalDensity.current) { 64.dp.toPx() }
+    LaunchedEffect(items) { bringIntoView.bringIntoView(Rect(0f, -fieldPx, 1f, 100_000f)) }
     Surface(
         shape = MaterialTheme.shapes.extraSmall,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
