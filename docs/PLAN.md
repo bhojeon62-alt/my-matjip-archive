@@ -51,9 +51,9 @@
 
 - [x] Android Studio 최신 안정 버전을 설치한다. (2026-12-26 완료, winget)
 - [x] SDK를 받는다. (2026-12-26 완료. 명령줄로 받았으므로 Android Studio를 처음 열면 설정 마법사가 뜨는데, SDK 위치를 `C:\Android\Sdk`로 고른다(기본값인 AppData 안 경로가 아니다. 이 경로를 그대로 두면 SDK를 한 번 더 내려받게 된다). 에뮬레이터는 쓰지 않으므로 받지 않아도 된다.)
-- [ ] 폰에서 설정 → 휴대전화 정보 → 빌드 번호를 7번 눌러 개발자 옵션을 켜고, 개발자 옵션 → USB 디버깅을 켠다.
-- [ ] 폰의 안드로이드 버전을 적어 둔다(10 이상이어야 한다. TRD 2장): ______
-- [ ] 충전 전용이 아닌 USB 케이블로 PC에 연결하고, 폰의 'USB 디버깅 허용' 창에서 허용한다.
+- [x] 폰에서 설정 → 휴대전화 정보 → 소프트웨어 정보 → 빌드번호를 7번 눌러 개발자 옵션을 켜고, 개발자 옵션 → 디버깅을 켠다. (2026-12-31 완료. USB 대신 **무선 디버깅**을 쓴다. 아래 진행 기록 참고)
+- [x] 폰의 안드로이드 버전을 적어 둔다(10 이상이어야 한다. TRD 2장): **갤럭시 Z 폴드6(SM-F966N), Android 17 (API 37), One UI 9.0**
+- [x] PC와 연결한다. (2026-12-31 완료. USB로는 PC가 폰을 전혀 인식하지 못해(케이블 문제로 추정) 같은 Wi-Fi에서 무선 디버깅으로 페어링했다.)
 - [ ] 서명 키 파일과 비밀번호를 보관할 곳을 정한다(USB 메모리, 개인 클라우드 등 PC 밖): ______
 - [ ] 백업 파일을 둘 곳을 정한다(구글 드라이브 등): ______
 - [ ] Android Studio에서 `my-matjip-archive` 폴더를 연다. 코드는 이 폴더 바로 아래에 만든다(TRD 5장의 폴더 구조).
@@ -72,11 +72,13 @@
 
 **완료 조건**
 
-- [ ] 폰에서 앱이 열리고 다크 바탕에 "첫 음식 사진을 올려 보세요" 화면이 보인다. (PC 빌드는 2026-12-26 성공. 폰 설치는 아직)
+- [x] 폰에서 앱이 열리고 다크 바탕에 "첫 음식 사진을 올려 보세요" 화면이 보인다. (2026-12-31 폰 설치·실행·화면 캡처로 확인. 폰에 설치된 앱의 서명 지문도 `EC:DE:FD:50:…:ED:61:4E`로 내 키와 같음)
 - [x] 에이전트가 보여 주는 서명 확인 결과에 내 키의 지문이 나온다(디버그 키가 아님). (2026-12-26 확인: APK 서명 SHA-256 `EC:DE:FD:50:08:05:C5:62:…:42:ED:61:4E` = `matjip-signing.jks`의 지문. 기본 디버그 키 파일은 이 PC에 없음)
 - [ ] 키 파일과 비밀번호를 PC 밖 보관 장소에 복사했다. → 복사할 파일 2개: 저장소 루트의 `matjip-signing.jks`, `keystore.properties`
 - [x] `git status`에 .jks·keystore.properties가 나타나지 않는다. (2026-12-26 확인)
 - [x] 매니페스트에 INTERNET 권한이 없고 allowBackup=false, hasFragileUserData=true다. (2026-12-26 APK에서 확인. minSdk 29, targetSdk 36, compileSdk 37.2)
+
+**2026-12-31 폰 연결 방법(무선 디버깅).** 폰과 노트북이 같은 Wi-Fi일 때: 폰 설정 → 개발자 옵션 → 무선 디버깅 켜기 → 글자 부분을 눌러 들어가 '페어링 코드로 기기 페어링'. 처음 한 번만 `adb pair <페어링 IP:포트> <6자리 코드>`, 이후에는 `adb connect <화면 위쪽의 IP:포트>`(포트는 폰을 껐다 켜거나 무선 디버깅을 다시 켤 때마다 바뀐다). Z 폴드6은 화면이 둘이라 캡처는 `adb exec-out screencap -p -d <display id>`로 한다(id는 `adb shell dumpsys SurfaceFlinger --display-id`의 첫 줄).
 
 **2026-12-26 진행 기록.** 코드가 저장소 루트에 들어갔다(`app/`, `gradle/`, `build.gradle.kts`, `settings.gradle.kts`). 빌드 명령은 저장소 루트에서 `.\gradlew.bat assembleDebug`(JAVA_HOME은 Android Studio 내장 JBR). 라이브러리 버전은 `gradle/libs.versions.toml`에만 있다(AGP 9.5.3, Kotlin 2.5.0, KSP 2.3.16, Room 3.0.3, Compose BOM 2026.12.00, Coil 3.7.0). `keystore.properties`가 없으면 빌드가 일부러 멈춘다(디버그 키로 서명되는 사고 방지). 폰 설치 명령: `C:\Android\Sdk\platform-tools\adb.exe install -r app\build\outputs\apk\debug\app-debug.apk`.
 
@@ -96,7 +98,7 @@
 
 **완료 조건**
 
-- [x] 자동 시험이 통과한다: 공백 정리, 빈칸 판단, EXIF 날짜(자정 전후 사진), 방향 적용, 짝 없는 사진 정리, 스키마 마이그레이션 시험 뼈대. (2026-12-26: PC 시험 22개 통과. 마이그레이션 시험과 DB 왕복 시험은 폰에서 도는 androidTest로 두었고 컴파일까지 확인. 폰 연결 뒤 `.\gradlew.bat connectedDebugAndroidTest`로 돌린다)
+- [x] 자동 시험이 통과한다: 공백 정리, 빈칸 판단, EXIF 날짜(자정 전후 사진), 방향 적용, 짝 없는 사진 정리, 스키마 마이그레이션 시험 뼈대. (2026-12-26: PC 시험 22개 통과. 2026-12-31: 폰에서 도는 androidTest 3개(DB 넣고 읽고 고치고 지우기, 백업 알림용 날짜 세기, 현재 스키마 = 내보낸 1.json)도 Z 폴드6에서 통과. 명령: `.\gradlew.bat connectedDebugAndroidTest`)
 - [x] `app/schemas/`에 버전 1 JSON이 커밋되어 있다. (`app/schemas/kr.biho.matjip.data.db.AppDatabase/1.json`, 열 10개가 TRD 3장 표와 일치)
 
 **2026-12-26 진행 기록.** 코드는 `app/src/main/kotlin/kr/biho/matjip/data/` 아래에 있다. db/(Room 3 엔티티·DAO·DB, BundledSQLiteDriver), photo/(임시 복사, EXIF 촬영일·방향, 2048px·JPEG 85 축소, 순수 계산은 ImageRules), settings/(DataStore의 last_backup_at), TextRules(공백 정리), Record(모델, isIncomplete), StartupCleanup(UC-18). AppContainer가 이것들을 하나씩 만들고 MatjipApplication이 시작 시 정리를 뒤에서 돌린다. 실제 사진(세로·가로, 촬영일 없는 사진)으로 줄이기·돌리기가 맞는지는 4단계에서 폰으로 확인한다.
