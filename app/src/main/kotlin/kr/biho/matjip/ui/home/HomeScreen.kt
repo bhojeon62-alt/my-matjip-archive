@@ -121,7 +121,7 @@ fun HomeScreen(
     val h = home
     when {
         h == null -> Scaffold(containerColor = MaterialTheme.colorScheme.background) { Box(Modifier.fillMaxSize().padding(it)) }
-        h.all.isEmpty() -> HomeEmptyScreen(onAddPhoto = pickPhoto, snackbarHost = snackbar)
+        h.all.isEmpty() -> HomeEmptyScreen(onAddPhoto = pickPhoto, snackbarHost = snackbar, onSettings = onOpenSettings)
         else -> Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(snackbar) },

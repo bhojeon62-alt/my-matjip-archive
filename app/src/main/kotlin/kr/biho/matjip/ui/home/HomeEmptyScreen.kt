@@ -12,6 +12,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,10 +40,21 @@ import kr.biho.matjip.ui.theme.MatjipTheme
  * [+] 버튼과 백업 알림은 두지 않는다.
  */
 @Composable
-fun HomeEmptyScreen(onAddPhoto: () -> Unit, snackbarHost: SnackbarHostState? = null) {
+fun HomeEmptyScreen(onAddPhoto: () -> Unit, snackbarHost: SnackbarHostState? = null, onSettings: (() -> Unit)? = null) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { snackbarHost?.let { SnackbarHost(it) } },
+        // 기록이 없어도 [설정]은 보여야 한다: 새 폰에서 백업을 불러오는 길이 여기뿐이다(UC-16, IA 화면 1). 2026-12-31 폰 확인에서 발견
+        topBar = {
+            if (onSettings != null) Row(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                IconButton(onClick = onSettings, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.home_settings), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        },
     ) { innerPadding ->
         Column(
             modifier = Modifier
