@@ -3,7 +3,7 @@ package kr.biho.matjip.ui.home
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.compose.BackHandler
+import kr.biho.matjip.ui.common.KeyboardAwareBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.text.BasicTextField
@@ -115,7 +115,8 @@ fun HomeScreen(
     }
 
     // UC-19: 검색어가 있으면 뒤로 가기는 앱을 끄지 않고 검색어만 지운다
-    BackHandler(enabled = query.isNotEmpty()) { vm.clearQuery() }
+    // UC-19: 검색어가 있으면 앱을 끄지 않고 검색어만 지운다. 키보드가 열려 있으면 키보드부터 닫는다
+    KeyboardAwareBackHandler(enabled = query.isNotEmpty()) { vm.clearQuery() }
 
     val h = home
     when {

@@ -1,6 +1,6 @@
 package kr.biho.matjip.ui.edit
 
-import androidx.activity.compose.BackHandler
+import kr.biho.matjip.ui.common.KeyboardAwareBackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -106,7 +106,8 @@ fun EditScreen(mode: EditMode, onFinished: () -> Unit) {
             }
         }
     }
-    BackHandler { vm.onBack() }
+    // UC-09. 키보드가 열려 있으면 키보드부터 닫는다
+    KeyboardAwareBackHandler { vm.onBack() }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
