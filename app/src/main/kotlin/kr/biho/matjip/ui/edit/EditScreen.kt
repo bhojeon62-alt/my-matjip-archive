@@ -53,6 +53,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -270,11 +272,14 @@ private fun EditForm(ui: EditUiState, vm: EditViewModel, modifier: Modifier = Mo
 @Composable
 private fun <T> SuggestionList(items: List<T>, label: (T) -> String, sub: (T) -> String?, onPick: (T) -> Unit) {
     if (items.isEmpty()) return
+    // 키보드가 열리면 남는 화면이 좁아 목록이 [저장] 아래로 숨는다(폰에서 확인). 목록이 생기거나 바뀔 때 화면 안으로 끌어올린다
+    val bringIntoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(items) { bringIntoView.bringIntoView() }
     Surface(
         shape = MaterialTheme.shapes.extraSmall,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = 8.dp,
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).bringIntoViewRequester(bringIntoView),
     ) {
         Column {
             items.forEach { item ->
