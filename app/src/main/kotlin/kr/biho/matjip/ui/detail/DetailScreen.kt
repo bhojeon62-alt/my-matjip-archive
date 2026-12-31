@@ -135,7 +135,7 @@ private fun DetailBody(r: DetailRecord.Loaded, busy: Boolean, onToggleRecommend:
             AsyncImage(
                 model = r.photoFile,
                 contentDescription = stringResource(R.string.home_record_photo),
-                contentScale = ContentScale.FillWidth,
+                contentScale = ContentScale.Fit, // 높이 상한에 걸려도 잘라내지 않는다
                 modifier = Modifier.fillMaxWidth().heightIn(max = maxPhotoHeight),
             )
         } else {

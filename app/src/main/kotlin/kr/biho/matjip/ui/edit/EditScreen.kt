@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -121,7 +122,8 @@ fun EditScreen(mode: EditMode, onFinished: () -> Unit) {
             )
         },
         bottomBar = {
-            Box(Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            // 엣지 투 엣지: bottomBar 슬롯은 내비게이션 바 여백을 주지 않는다. 키보드가 열리면 imePadding이 나머지를 더한다
+            Box(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Button(
                     onClick = vm::save,
                     enabled = !ui.saving && ui.loaded,

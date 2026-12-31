@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -189,7 +190,8 @@ private fun NoResults(onClear: () -> Unit) {
 @Composable
 private fun HomeTopBar(query: String, searching: Boolean, onQueryChange: (String) -> Unit, onClear: () -> Unit, onSettings: () -> Unit) {
     val accent = if (searching) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    // 엣지 투 엣지: Scaffold의 topBar 슬롯은 상태 표시줄 여백을 주지 않으므로 직접 넣는다
+    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer)
                 .then(if (searching) Modifier.border(1.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier)
